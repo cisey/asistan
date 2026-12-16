@@ -1,4 +1,4 @@
-import {validate,paySubscription,checkStorageSize,verifyExpected,verifySnapshot,validateMileage,backupRecords} from "./model.js?v=9";
+import {validate,paySubscription,checkStorageSize,verifyExpected,verifySnapshot,validateMileage,backupRecords,mergeBackup} from "./model.js?v=10";
 const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("cisey-asistan-v1",1);req.onupgradeneeded=()=>req.result.createObjectStore("records",{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("Diğer sekmeyi kapatın."));});
 export async function all(){const db=await dbPromise;return new Promise((resolve,reject)=>{const q=db.transaction("records").objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 async function atomic(fn){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite"),s=tx.objectStore("records");let error;tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error||tx.error||Error("İşlem iptal edildi."));const q=s.getAll();q.onsuccess=()=>{try{fn(s,q.result);}catch(e){error=e;tx.abort();}};});}
@@ -6,3 +6,5 @@ export const put=(r,expected)=>atomic((s,rows)=>{verifyExpected(rows.find(x=>x.i
 export const remove=r=>atomic((s,rows)=>{verifyExpected(rows.find(x=>x.id===r.id),r);if(r.type==="vehicle"&&rows.some(x=>x.vehicle===r.id))throw Error("Araca bağlı kayıtları önce silin.");s.delete(r.id);});
 export const replace=(rows,expected)=>atomic((s,current)=>{verifySnapshot(current,expected);const checked=backupRecords({version:1,records:rows});s.clear();for(const r of checked)s.put(r);});
 export const pay=(expected,date)=>atomic((s,rows)=>{const current=rows.find(r=>r.id===expected.id);verifyExpected(current,expected);const {payment,next}=paySubscription(current,date);if(rows.some(r=>r.id===payment.id))throw Error("Bu vade zaten kaydedilmiş.");validate(payment,rows);validate(next,rows);checkStorageSize([...rows.filter(r=>r.id!==next.id),next,payment]);s.add(payment);s.put(next);});
+
+export const merge=(incoming,expected)=>atomic((s,current)=>{verifySnapshot(current,expected);const result=mergeBackup(current,incoming),ids=new Set(current.map(r=>r.id));for(const r of result.records)if(!ids.has(r.id))s.add(r);});

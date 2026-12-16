@@ -17,7 +17,7 @@ homeService:{title:"Ev bakımı",fields:[["name","Bakım adı","text",1],["date"
 };
 export const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export function validate(r,all=[]){
- if(!r||typeof r!=="object"||typeof r.id!=="string"||!r.id||!Object.hasOwn(types,r.type))throw Error("Geçersiz kayıt.");
+ if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!r.id.trim()||r.id.length>512||!Object.hasOwn(types,r.type))throw Error("Geçersiz kayıt.");
  for(const [key,label,kind,required] of types[r.type].fields){
  const v=r[key];if(v===undefined||v===null||v===""){if(required)throw Error(label+" zorunlu.");continue;}
  if(kind==="number"&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e12||(key==="liters"&&v<=0)))throw Error(label+" geçersiz.");
@@ -36,9 +36,9 @@ export function validate(r,all=[]){
 }
 export function backupRecords(raw){
  if(!raw||raw.version!==1||!Array.isArray(raw.records)||raw.records.length>50000)throw Error("Yedek biçimi desteklenmiyor.");
- const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
  checkStorageSize(raw.records);
- return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)).map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
+ const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
+ return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)&&r[k]!==null&&r[k]!=="").map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
 }
 export function fuelIntervals(records,vehicle){
  const rows=records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle).sort((a,b)=>a.odometer-b.odometer||a.date.localeCompare(b.date));
@@ -156,4 +156,16 @@ export function recordsCsv(records,all=records){
 export function latestFuelPrice(records,vehicle){
  const r=records.filter(x=>x.type==="fuel"&&x.vehicle===vehicle&&x.liters>0).sort((a,b)=>b.date.localeCompare(a.date)||b.odometer-a.odometer)[0];
  return r?r.amount/r.liters:null;
+}
+
+export function mergeBackup(current,incoming){
+ const checked=backupRecords({version:1,records:incoming}),map=new Map(current.map(r=>[r.id,r]));
+ let added=0,unchanged=0,conflicts=0;
+ for(const r of checked){if(!map.has(r.id)){map.set(r.id,r);added++;}else if(sameRecord(map.get(r.id),r)){unchanged++;}else conflicts++;}
+ const records=backupRecords({version:1,records:[...map.values()]});
+ return {records,added,unchanged,conflicts};
+}
+export function backupSummary(records){
+ let bytes=0;for(const char of JSON.stringify({version:1,records})){const cp=char.codePointAt(0);bytes+=cp<=127?1:cp<=2047?2:cp<=65535?3:4;}
+ return {count:records.length,vehicles:records.filter(r=>r.type==="vehicle").length,documents:records.filter(r=>r.attachment).length,bytes};
 }

@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus,csvCell,recordsCsv,latestFuelPrice,latestKm,fuelIntervals} from "../model.js";
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus,csvCell,recordsCsv,latestFuelPrice,latestKm,fuelIntervals,mergeBackup,backupSummary} from "../model.js";
 const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
 const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
 test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
@@ -44,3 +44,9 @@ test("independent mileage record updates vehicle mileage",()=>{const r={id:"m",t
 
 test("fuel intervals report completed segments only",()=>{const result=fuelIntervals([fuel("a",100,40,true),fuel("b",300,10,false),fuel("c",600,25,true),fuel("d",700,5,false),fuel("e",1000,27,true),fuel("f",1200,8,false)],"v");assert.equal(result.length,2);assert.equal(result[0].per100,7);assert.equal(result[1].per100,8);assert.equal(result[0].km,500);assert.equal(result[1].km,400);});
 test("intervals exclude other vehicles and unfinished segments",()=>assert.deepEqual(fuelIntervals([fuel("a",100,40,true),fuel("b",300,10,false),{...fuel("c",600,25,true),vehicle:"x"}],"v"),[]));
+
+test("merge preserves current conflicts and adds new records",()=>{const current=[v,{id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:100}];const result=mergeBackup(current,[v,{...current[1],amount:200},{id:"x",type:"shopping",name:"Süt"}]);assert.equal(result.added,1);assert.equal(result.unchanged,1);assert.equal(result.conflicts,1);assert.equal(result.records.find(r=>r.id==="b").amount,100);});
+test("merge rejects invalid incoming backup",()=>assert.throws(()=>mergeBackup([v],[{id:"bad",type:"fuel"}])));
+test("backup strips empty optional values without losing false or zero",()=>{const r={id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:0,paid:false,due:null};assert.deepEqual(backupRecords({version:1,records:[r]})[0],{id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:0,paid:false});});
+test("backup summary counts records and document metadata",()=>{const s=backupSummary([v,{id:"a",type:"bill",attachment:{name:"a.pdf"}}]);assert.equal(s.count,2);assert.equal(s.vehicles,1);assert.equal(s.documents,1);assert.equal(s.bytes>0,true);});
+test("backup UTF-8 size counts multibyte characters",()=>{const a=backupSummary([{name:"a"}]),b=backupSummary([{name:"ş"}]),c=backupSummary([{name:"🚗"}]);assert.equal(b.bytes-a.bytes,1);assert.equal(c.bytes-a.bytes,3);});

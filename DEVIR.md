@@ -37,3 +37,6 @@ CI 49793660668 başarılı. Excel uyumlu UTF-8 BOM / noktalı virgüllü CSV (fo
 
 ## Sürüm 0.9
 CI 49795753981 başarılı. 192/512 PNG kurulum ikonları, Apple touch icon, desteklenen tarayıcıda kurulum isteği ve manuel kurulum açıklaması, son 12 tamamlanmış depo aralığının tüketim grafiği eklendi. Atlas bağlantısı rota planlayıcıya yönlendirir; mesafe elle girilir, diğer depolar değiştirilmedi, otomatik veri aktarımı yoktur. 39 model assertion başarılı; 2 ek tarayıcı senaryosu CI'a eklendi. PWA gerçek cihaz kurulum testi ve bağımsız denetim bekliyor.
+
+## Sürüm 0.10 — yedek güvenliği
+CI 49796403348 başarılı; kullanıcı 0.9 canlı ekranını gösterdi. JSON birleştirme mevcut kaydı korur, yalnız yeni kimlik ekler ve çakışmayı bildirir. Tam geri yükleme öncesi eski kayıtların JSON indirmesi başlatılır (dosyanın diske kaydedildiği garanti edilemez). Yedek özeti, son indirme isteği ve kalıcı depolama isteği eklendi. Yedekler şifreli değildir. 44 model assertion geçti; yeni birleştirme tarayıcı testi eklendi. AUDIT_REQUEST.md hazır; bağımsız denetim yapılmadı. DB adı/şeması değişmedi.

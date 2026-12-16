@@ -137,7 +137,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.9",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.10",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -189,4 +189,13 @@ test("fuel report and Atlas route link available",async({page})=>{
  await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Araç adı").fill("Test");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
  for(const [km,liters] of [[100,40],[600,35]]){await page.getByRole("button",{name:"+ Yakıt ekle",exact:true}).click();await dialog.getByLabel("Kilometre",{exact:true}).fill(String(km));await dialog.getByLabel("Litre",{exact:true}).fill(String(liters));await dialog.getByLabel("Toplam tutar (TL)").fill(String(liters*50));await dialog.getByLabel("Depo tamamen doldu").check();await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(dialog).not.toBeVisible();}
  await page.getByRole("button",{name:"Rapor ve hesaplayıcı",exact:true}).click();await page.getByText("Yakıt tüketim geçmişi",{exact:true}).click();await expect(page.locator(".fuel-interval")).toContainText("7 L/100 km");await page.getByText("Yolculuk maliyeti hesapla",{exact:true}).click();await expect(page.getByRole("link",{name:"Türkiye Atlası ile rota planla"})).toHaveAttribute("href","https://cisey.github.io/turkiye-atlasi/");
+});
+
+test("merge backup adds records without replacing conflicting data",async({page})=>{
+ await page.goto("/#house");await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
+ const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=10");return db.all();});
+ await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("merge");
+ const incoming={version:1,records:[{...rows[0],amount:999},{id:"new-item",type:"shopping",name:"Süt"}]};
+ page.once("dialog",d=>d.accept());await page.locator('input[type=file]').setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(incoming))});
+ await expect(page.locator("#notice")).toContainText("1 kayıt eklendi");await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await expect(page.getByRole("heading",{name:"Süt",exact:true})).toBeVisible();
 });

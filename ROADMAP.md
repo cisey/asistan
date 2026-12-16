@@ -17,3 +17,5 @@ Aşama 4: eşzamanlı düzenleme koruması, kilometre tutarlılığı ve hızlı
 0.8: CSV dışa aktarımı ve bağımsız kilometre kaydı eklendi. Türkiye Atlası bağlantısı, kurulum iyileştirmesi ve bağımsız denetim açık.
 
 0.9: PWA ikonları ve kurulum rehberi, tüketim geçmişi, Atlas'a manuel rota bağlantısı eklendi. Otomatik rota aktarımı, gerçek cihaz kurulumu ve bağımsız denetim açık.
+
+0.10: yedek birleştirme, geri yükleme öncesi yedek indirme, depolama özeti ve bağımsız denetim talimatı eklendi. Denetim ve gerçek cihaz PWA kurulumu açık.
