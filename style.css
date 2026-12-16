@@ -82,3 +82,5 @@ dialog .heading{margin:0}
 .install-card{margin:8px 0}.install-card p{font-size:13px;color:var(--muted)}.atlas-link{display:block;font-weight:650;margin:5px 0}.fuel-interval{display:grid;gap:3px;margin:9px 0}.fuel-interval small{font-size:12px}.fuel-bar{background:var(--blue)}
 
 .backup-card{display:grid;gap:7px;margin:8px 0}.backup-card p{margin:0}.backup-card button{min-height:42px}
+
+#emptyConfirm .actions{margin-top:10px;justify-content:flex-end}#emptyConfirm .danger{border-color:var(--danger)}

@@ -10,3 +10,6 @@ Kaynak denetim: af478fc7f84ac2b31e77d4d5931af523475aef2b; 44/44 model, 10/11 Chr
 | ASA-06 | Erken vade onayı belirginleştirildi; otomatik geri alma yok. | Kısmi, tekrar bekliyor |
 | ASA-07 | aria-labelledby ve klavye odak testi. | CI bekliyor |
 Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranışı doğrulanmadı. DB v2 yükseltmesinde eski sekmeler kapanmalı; veri deposu adı değişmedi. Ücretli servis yok.
+
+## 0.12 ara doğrulama
+0.11 CI 49810034793: model başarılı, Chromium 12/13; ASA-04 birleştirme ve ASA-07 odak testi geçti, ASA-01 ikinci onay senaryosu başarısız (yalnız bir native dialog görüldü). 0.12 ikinci onayı gerçek uygulama dialog'una taşıdı; test hem iptali hem tam silme ve kurtarmayı kontrol ediyor, beklentiler gevşetilmedi. Yedek işlemi sırasında focus refresh engellendi, seçim dosya okunmadan yakalanıyor. v1→v2 veri koruma ve ilk onay iptal senaryoları eklendi. Yeni CI ve bağımsız doğrulama açık.

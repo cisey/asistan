@@ -43,3 +43,6 @@ CI 49796403348 başarılı; kullanıcı 0.9 canlı ekranını gösterdi. JSON bi
 
 ## 0.11 — bağımsız denetim düzeltmeleri
 ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarılı; Chromium ve yeni DB v2 migration bağımsız doğrulama bekliyor. 0.10 denetiminde browser CI 10/11; bunu başarı kabul etmiyoruz. Kayıtlar korunur; eski sekmeler yükseltmeyi bloke edebilir, tümünü kapatıp tekrar açın. ASA-05 ayrı origin açık.
+
+## 0.12
+0.11 CI: 49 model geçti, 12/13 browser; ikinci onay testi kırmızı. Boş yedek onayı artık uygulama dialog'u; gerçek iptal, silme, engellenen indirme altında kurtarma testleri korunur. v1→v2 kayıt koruma testi eklendi. Yeni CI açık.

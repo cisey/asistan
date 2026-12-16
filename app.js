@@ -1,8 +1,9 @@
-import {types,choices,validate,backupRecords,consumption,today,monthly,carCostTypes,homeCostTypes,latestKm,reminders,meterSummary,tripCost,annualSeries,attachmentTypes,documentMimes,validateAttachment,recordMatches,costBreakdown,reminderStatus,recordsCsv,latestFuelPrice,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity} from "./model.js?v=11";
-import * as db from "./db.js?v=11";
+import {types,choices,validate,backupRecords,consumption,today,monthly,carCostTypes,homeCostTypes,latestKm,reminders,meterSummary,tripCost,annualSeries,attachmentTypes,documentMimes,validateAttachment,recordMatches,costBreakdown,reminderStatus,recordsCsv,latestFuelPrice,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity} from "./model.js?v=12";
+import * as db from "./db.js?v=12";
 const $=s=>document.querySelector(s),main=$("#main"),dialog=$("#editor"),form=$("#recordForm");
 let rows=[],view="home",editing=null,kind="",vehicleFilter="";
 let showAllReminders=false;
+let backupBusy=false;
 let installPrompt=null;let installedThisSession=false;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;updateInstallCard();});
 window.addEventListener("appinstalled",()=>{installPrompt=null;installedThisSession=true;updateInstallCard();});
@@ -34,12 +35,12 @@ function settings(){
  const input=el("input"),mode=el("select");
  for(const [key,label] of [["merge","Mevcut kayıtları koru, yenileri ekle"],["replace","Tüm kayıtların yerine yükle"]]){const opt=el("option",label);opt.value=key;mode.append(opt);}
  input.type="file";input.accept=".json,application/json";
- input.onchange=async()=>{try{
-  const file=input.files[0];if(!file)return;if(file.size>20000000)throw Error("Dosya çok büyük.");
-  const restored=backupRecords(JSON.parse(await file.text())),expected=await db.all(),selected=mode.value;
+ input.onchange=async()=>{if(backupBusy)return;backupBusy=true;input.disabled=true;mode.disabled=true;try{
+  const selected=mode.value;const file=input.files[0];if(!file)return;if(file.size>20000000)throw Error("Dosya çok büyük.");
+  const restored=backupRecords(JSON.parse(await file.text())),expected=await db.all();
   if(selected==="merge"){const plan=mergeBackup(expected,restored);if(!confirm(plan.added+" yeni kayıt eklenecek, "+plan.unchanged+" aynı kayıt ve "+plan.conflicts+" çakışan kayıt korunacak."+(plan.mileageConflicts.length?" Uyarı: "+plan.mileageConflicts.length+" araçta tarih/km çelişkisi var; yakıt istatistikleri gizlenecek.":"")+" Devam edilsin mi?"))return;await db.merge(restored,expected);await refresh();notice(plan.added+" kayıt eklendi; "+plan.conflicts+" çakışma mevcut kayıt lehine korundu."+(plan.mileageConflicts.length?" Kilometre geçmişini kontrol edin.":""));}
-  else{if(!confirm(expected.length+" mevcut kayıt kaldırılıp "+restored.length+" kayıt yüklenecek. Önceki tek kurtarma kopyası da değiştirilecek. Devam edilsin mi?"))return;if(!restored.length&&!confirm("BOŞ yedek: tüm mevcut kayıtlar kaldırılacak. Emin misiniz?"))return;await db.replace(restored,expected);await refresh();notice("Yedek geri yüklendi. Önceki veri cihazda kurtarma kopyası olarak saklandı.");}
- }catch(e){notice("Yükleme başarısız: "+e.message);}finally{input.value="";}};
+  else{if(!confirm(expected.length+" mevcut kayıt kaldırılıp "+restored.length+" kayıt yüklenecek. Önceki tek kurtarma kopyası da değiştirilecek. Devam edilsin mi?"))return;if(!restored.length&&!await confirmEmptyReplacement())return;await db.replace(restored,expected);await refresh();notice("Yedek geri yüklendi. Önceki veri cihazda kurtarma kopyası olarak saklandı.");}
+ }catch(e){notice("Yükleme başarısız: "+e.message);}finally{input.value="";input.disabled=false;mode.disabled=false;backupBusy=false;}};
  card.append(add(el("label","Geri yükleme yöntemi"),mode),add(el("label","Yedekten geri yükle"),input),btn("Önceki veri kümesini geri al",async()=>{try{const previous=await db.previousBackup();if(!previous){notice("Kurtarma kopyası yok.");return;}const current=await db.all();if(!confirm(previous.records.length+" önceki kayıt geri getirilecek; "+current.length+" mevcut kayıt kurtarma kopyası olacak. Devam edilsin mi?"))return;await db.recover(current,previous);await refresh();notice("Önceki veri kümesi geri getirildi.");}catch(e){notice("Kurtarma başarısız: "+e.message);}}),el("p","Tek kurtarma kopyası cihazda tutulur; tarayıcı verileri silinirse o da kaybolur. Yerine yükleme ve kurtarma bu kopyayı değiştirir.","muted"));main.append(card);
  const storage=el("section",undefined,"card");storage.append(el("h2","Cihazda saklama"),el("p","Kalıcı depolama tarayıcı tarafından desteklenirse otomatik temizlenme riskini azaltabilir; yedek yerine geçmez.","muted"));const state=el("p","Depolama durumu kontrol ediliyor.","muted");storage.append(state);
  if(navigator.storage?.persisted){navigator.storage.persisted().then(ok=>state.textContent=ok?"Kalıcı depolama izni var.":"Kalıcı depolama izni yok.").catch(()=>state.textContent="Depolama durumu okunamadı.");storage.append(btn("Kalıcı depolama iste",async()=>{try{const ok=await navigator.storage.persist();state.textContent=ok?"Kalıcı depolama izni verildi.":"Tarayıcı kalıcı depolama izni vermedi.";}catch{state.textContent="Bu tarayıcıda desteklenmiyor.";}}));}else state.textContent="Bu tarayıcıda desteklenmiyor.";
@@ -54,7 +55,7 @@ form.onsubmit=async e=>{e.preventDefault();const submit=form.querySelector("[typ
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>navigate(b.dataset.view);
 function onHash(){view=["home","car","house","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"home";render();}
 window.addEventListener("hashchange",onHash);
-window.addEventListener("focus",()=>{if(!dialog.open)refresh().catch(e=>notice(e.message));});
+window.addEventListener("focus",()=>{if(!dialog.open&&!backupBusy)refresh().catch(e=>notice(e.message));});
 const theme=()=>{try{return localStorage.getItem("asistan-theme");}catch{return null;}};
 document.documentElement.dataset.theme=theme()|| (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 $("#theme").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("asistan-theme",next);}catch{}};
@@ -63,7 +64,7 @@ if("serviceWorker" in navigator){
  let registration;const update=$("#update"),state=$("#updateState");
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(registration){state.textContent="Yeni sürüm hazır.";update.textContent="Yenile";update.dataset.ready="yes";}});
  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{registration=r;return r.update();}).catch(()=>{state.textContent="Güncelleme kontrolü yapılamadı.";});
- update.onclick=async()=>{if(dialog.open)return;if(update.dataset.ready==="yes"){location.reload();return;}if(!registration){state.textContent="Çevrimdışı destek henüz hazır değil.";return;}update.disabled=true;try{await registration.update();if(registration.installing||registration.waiting){state.textContent="Yeni sürüm hazırlanıyor."; }else if(update.dataset.ready!=="yes"){state.textContent="Güncelleme kontrol edildi.";}}catch{state.textContent="Bağlantı yok veya kontrol başarısız.";}finally{update.disabled=false;}};
+ update.onclick=async()=>{if(dialog.open||backupBusy)return;if(update.dataset.ready==="yes"){location.reload();return;}if(!registration){state.textContent="Çevrimdışı destek henüz hazır değil.";return;}update.disabled=true;try{await registration.update();if(registration.installing||registration.waiting){state.textContent="Yeni sürüm hazırlanıyor."; }else if(update.dataset.ready!=="yes"){state.textContent="Güncelleme kontrol edildi.";}}catch{state.textContent="Bağlantı yok veya kontrol başarısız.";}finally{update.disabled=false;}};
 }else $("#update").hidden=true;
 
 function trip(c,price=null){const box=el("details",undefined,"card");box.append(el("summary","Yolculuk maliyeti hesapla"));const atlas=el("a","Türkiye Atlası ile rota planla","atlas-link");atlas.href="https://cisey.github.io/turkiye-atlasi/";atlas.target="_blank";atlas.rel="noopener noreferrer";box.append(atlas,el("p","Atlas’ta hesaplanan mesafeyi aşağıya gir. Otomatik veri aktarımı yok.","muted"));const inputs=[["Mesafe (km)",""],["Tüketim (L/100 km)",c?String(Math.round(c.per100*100)/100):""],["Yakıt fiyatı (TL/L)",price===null?"":String(Math.round(price*100)/100)]].map(([label,value])=>{const x=el("input");x.type="number";x.min="0";x.step="any";x.value=value;box.append(add(el("label",label),x));return x;});const result=el("p","Değerleri girin.","muted");for(const x of inputs)x.oninput=()=>{try{if(inputs.some(i=>!i.value||!i.validity.valid))throw Error();const t=tripCost(...inputs.map(i=>Number(i.value)));result.textContent=fmt(t.liters)+" L · "+money(t.cost);}catch{result.textContent="Geçerli değerleri girin.";}};box.append(result);main.append(box);}
@@ -82,3 +83,9 @@ function isInstalled(){return installedThisSession||matchMedia("(display-mode: s
 function updateInstallCard(){const card=$("#installCard");if(!card)return;const state=card.querySelector("p"),button=card.querySelector("button");button.hidden=!installPrompt||isInstalled();state.textContent=isInstalled()?"Uygulama kurulu modda çalışıyor.":installPrompt?"Telefonuna uygulama olarak kurabilirsin.":"Chrome: ⋮ menüsünden Ana ekrana ekle veya Uygulamayı yükle. iPhone: Safari paylaş menüsünden Ana Ekrana Ekle. Seçenek tarayıcıya göre değişebilir.";}
 function installCard(){const card=el("section",undefined,"card install-card");card.id="installCard";const action=btn("Asistan’ı yükle",async()=>{const prompt=installPrompt;if(!prompt)return;installPrompt=null;updateInstallCard();try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==="accepted")notice("Kurulum isteği kabul edildi.");}catch(e){notice("Kurulum açılamadı.");}updateInstallCard();},"primary");card.append(el("h2","Ana ekrana kur"),el("p",""),action);queueMicrotask(updateInstallCard);return card;}
 function fuelReport(records,vehicle){const box=el("details",undefined,"card");box.append(el("summary","Yakıt tüketim geçmişi"));const intervals=fuelIntervals(records,vehicle);if(!intervals.length){box.append(el("p","Grafik için en az iki tam depo kaydı gerekli.","muted"));main.append(box);return;}const display=intervals.slice(-12),max=Math.max(...display.map(r=>r.per100),1);box.append(el("p","Son "+display.length+" tamamlanmış tam depo aralığı · L/100 km","muted"));for(const r of display){const bar=el("div",undefined,"bar fuel-bar");bar.style.width=(r.per100/max*100)+"%";box.append(add(el("div",undefined,"fuel-interval"),add(el("div",undefined,"line"),el("small",r.to+" · "+fmt(r.km)+" km"),el("strong",fmt(r.per100)+" L/100 km")),add(el("div",undefined,"track"),bar),el("small",fmt(r.liters)+" L · "+money(r.costPerKm)+"/km")));}main.append(box);}
+
+function confirmEmptyReplacement(){return new Promise(resolve=>{
+ const box=$("#emptyConfirm");box.returnValue="cancel";
+ box.addEventListener("close",()=>resolve(box.returnValue==="erase"),{once:true});
+ box.showModal();
+});}
