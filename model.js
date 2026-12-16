@@ -106,3 +106,29 @@ export function recordMatches(r,query="",month="",vehicleName=""){
  return query.trim().toLocaleLowerCase("tr-TR").split(/\s+/).every(x=>hay.includes(x));
 }
 export function costBreakdown(records,keys,month){return keys.map(type=>({type,amount:monthly(records,[type],month)}));}
+
+export function sameRecord(a,b){
+ if(a===b)return true;
+ if(!a||!b)return false;
+ const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+ return canonical(a)===canonical(b);
+}
+export function verifyExpected(current,expected){
+ if(!sameRecord(current,expected))throw Error("Kayıt başka bir sekmede değiştirildi veya silindi. Ekranı yenileyip tekrar deneyin.");
+}
+export function verifySnapshot(current,expected){
+ if(current.length!==expected.length)throw Error("Yedekleme sırasında kayıtlar değişti. Tekrar deneyin.");
+ const byId=new Map(current.map(r=>[r.id,r]));
+ for(const r of expected)verifyExpected(byId.get(r.id),r);
+}
+export function validateMileage(r,all){
+ if(!r.vehicle||r.odometer===undefined||!r.date)return;
+ const others=all.filter(x=>x.id!==r.id&&x.vehicle===r.vehicle&&x.date&&typeof x.odometer==="number");
+ if(others.some(x=>(x.date<r.date&&x.odometer>r.odometer)||(x.date>r.date&&x.odometer<r.odometer)))throw Error("Kilometre, önceki veya sonraki tarihli kayıtlarla uyuşmuyor. Tarih ve kilometreyi kontrol edin.");
+}
+export function reminderStatus(entry){
+ const parts=[];
+ if(entry.days!==null)parts.push(entry.days===0?"Bugün":entry.days<0?(-entry.days)+" gün gecikti":entry.days+" gün kaldı");
+ if(entry.km!==null)parts.push(entry.km===0?"Bakım kilometresi geldi":entry.km<0?(-entry.km)+" km geçti":entry.km+" km kaldı");
+ return parts.join(" · ");
+}

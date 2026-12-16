@@ -84,3 +84,28 @@ test("document attachment survives reload, download and filters",async({page})=>
  await page.getByRole("button",{name:"Filtreleri temizle"}).click();
  await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toBeVisible();
 });
+
+test("stale edits and deletion cannot silently overwrite another tab",async({page,context})=>{
+ await page.goto("/#house");
+ await page.getByRole("heading",{name:"Fatura",exact:true}).locator("..").getByRole("button").click();
+ const dialog=page.locator("dialog");
+ await dialog.getByLabel("Fatura türü").fill("Su");
+ await dialog.getByLabel("Tutar (TL)").fill("100");
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ const card=page.getByRole("heading",{name:"Su",exact:true}).locator("..");
+ await expect(card).toBeVisible();
+ await card.getByRole("button",{name:"Düzenle"}).click();
+ const second=await context.newPage();
+ await second.goto("/#house");
+ const other=second.getByRole("heading",{name:"Su",exact:true}).locator("..");
+ await other.getByRole("button",{name:"Ödendi işaretle",exact:true}).click();
+ await expect(other.getByRole("button",{name:"Ödenmedi işaretle",exact:true})).toBeVisible();
+ await dialog.getByLabel("Tutar (TL)").fill("999");
+ page.once("dialog",d=>d.accept());
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await expect(page.locator("#notice")).toContainText("başka bir sekmede");
+ await dialog.getByRole("button",{name:"Kapat"}).click();
+ await page.reload();
+ await expect(card.getByText(/100 ₺/)).toBeVisible();
+ await expect(card.getByRole("button",{name:"Ödenmedi işaretle",exact:true})).toBeVisible();
+});

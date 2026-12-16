@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown} from "../model.js";
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus} from "../model.js";
 const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
 const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
 test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
@@ -28,3 +28,11 @@ test("unsupported attachment record type rejected",()=>assert.throws(()=>validat
 test("backup storage cap",()=>assert.throws(()=>checkStorageSize([{data:"x".repeat(5000000)}])));
 test("filter matches Turkish text and month",()=>{const r={type:"bill",name:"İnternet",date:"2026-12-16",amount:500};assert.equal(recordMatches(r,"internet","2026-12"),true);assert.equal(recordMatches(r,"internet","2026-11"),false);assert.equal(recordMatches(r,"elektrik",""),false);});
 test("cost breakdown excludes non-cost records",()=>assert.deepEqual(costBreakdown([{type:"bill",amount:50,date:"2026-12-16"},{type:"subscription",amount:60,date:"2026-12-16"}],["bill","payment"],"2026-12"),[{type:"bill",amount:50},{type:"payment",amount:0}]));
+
+test("record comparison handles property order",()=>assert.equal(sameRecord({id:"a",attachment:{name:"x",data:"y"}},{attachment:{data:"y",name:"x"},id:"a"}),true));
+test("stale change and deleted record rejected",()=>{assert.throws(()=>verifyExpected({id:"a",name:"new"},{id:"a",name:"old"}));assert.throws(()=>verifyExpected(undefined,{id:"a"}));});
+test("new id accepted only when absent",()=>{verifyExpected(undefined,undefined);assert.throws(()=>verifyExpected({id:"a"},undefined));});
+test("restore snapshot detects change",()=>{assert.throws(()=>verifySnapshot([{id:"a",name:"new"}],[{id:"a",name:"old"}]));assert.throws(()=>verifySnapshot([{id:"a"}],[]));verifySnapshot([{id:"b"},{id:"a"}],[{id:"a"},{id:"b"}]);});
+test("mileage rejects inconsistent past and future readings",()=>{const a={id:"a",vehicle:"v",date:"2026-01-01",odometer:100};const b={id:"b",vehicle:"v",date:"2026-03-01",odometer:300};const r={id:"c",vehicle:"v",date:"2026-02-01",odometer:200};validateMileage(r,[a,b]);assert.throws(()=>validateMileage({...r,odometer:99},[a,b]));assert.throws(()=>validateMileage({...r,odometer:301},[a,b]));});
+test("same day mileage does not assume ordering",()=>validateMileage({id:"a",vehicle:"v",date:"2026-01-01",odometer:100},[{id:"b",vehicle:"v",date:"2026-01-01",odometer:110}]));
+test("due mileage status",()=>assert.equal(reminderStatus({days:null,km:0}),"Bakım kilometresi geldi"));
