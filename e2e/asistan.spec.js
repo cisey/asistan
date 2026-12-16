@@ -3,7 +3,7 @@ test("vehicle records, fuel, backup restore and offline reopen",async({page,cont
  await page.goto("/");
  await page.getByRole("button",{name:"Araç",exact:true}).click();
  await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Araç adı").fill("Deneme otomobili");
  await dialog.getByLabel("Başlangıç kilometresi").fill("100");
  await dialog.getByRole("button",{name:"Kaydet"}).click();
@@ -49,7 +49,7 @@ test("subscription payment is persisted and next due is clamped",async({page})=>
  await page.goto("/");
  await page.getByRole("button",{name:"Ev",exact:true}).click();
  await page.getByRole("heading",{name:"Abonelik",exact:true}).locator("..").getByRole("button").click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Abonelik adı").fill("İnternet");
  await dialog.getByLabel("Ödeme tutarı (TL)").fill("500");
  await dialog.getByLabel("Sonraki ödeme tarihi").fill("2027-01-31");
@@ -68,7 +68,7 @@ test("document attachment survives reload, download and filters",async({page})=>
  await page.goto("/");
  await page.getByRole("button",{name:"Ev",exact:true}).click();
  await page.getByRole("heading",{name:"Fatura",exact:true}).locator("..").getByRole("button").click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Fatura türü").fill("Elektrik");
  await dialog.getByLabel("Fatura tarihi").fill("2026-12-16");
  await dialog.getByLabel("Tutar (TL)").fill("450");
@@ -89,7 +89,7 @@ test("document attachment survives reload, download and filters",async({page})=>
 test("stale edits and deletion cannot silently overwrite another tab",async({page,context})=>{
  await page.goto("/#house");
  await page.getByRole("heading",{name:"Fatura",exact:true}).locator("..").getByRole("button").click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Fatura türü").fill("Su");
  await dialog.getByLabel("Tutar (TL)").fill("100");
  await dialog.getByRole("button",{name:"Kaydet"}).click();
@@ -115,7 +115,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
  await page.setViewportSize({width:390,height:844});
  await page.goto("/#car");
  await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Araç adı").fill("Honda City");
  await dialog.getByLabel("Başlangıç kilometresi").fill("72944");
  await dialog.getByRole("button",{name:"Kaydet"}).click();
@@ -138,7 +138,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.12",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.13",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -150,7 +150,7 @@ test("quick entry and separate reports remain accessible on compact screens",asy
  await page.setViewportSize({width:320,height:720});
  await page.goto("/#car");
  await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
- const dialog=page.locator("dialog");
+ const dialog=page.locator("#editor");
  await dialog.getByLabel("Araç adı").fill("Test");
  await dialog.getByLabel("Başlangıç kilometresi").fill("100");
  await dialog.getByRole("button",{name:"Kaydet"}).click();
@@ -173,7 +173,7 @@ test("quick entry and separate reports remain accessible on compact screens",asy
 
 test("manual mileage and CSV export keep records available",async({page})=>{
  await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
- const dialog=page.locator("dialog");await dialog.getByLabel("Araç adı").fill("Test otomobil");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ const dialog=page.locator("#editor");await dialog.getByLabel("Araç adı").fill("Test otomobil");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
  await page.getByRole("button",{name:"Kilometre güncelle",exact:true}).click();await dialog.getByLabel("Kilometre",{exact:true}).fill("500");await dialog.getByRole("button",{name:"Kaydet"}).click();
  await expect(page.locator(".metric.tone-green .stat")).toHaveText("500 km");
  await page.getByRole("button",{name:"Yedek",exact:true}).click();
@@ -187,14 +187,14 @@ test("install assets and guidance available",async({page,request})=>{
  for(const size of [192,512]){const icon=manifest.icons.find(x=>x.sizes===size+"x"+size);expect(icon).toBeTruthy();const result=await request.get("/"+icon.src.replace("./",""));expect(result.ok()).toBeTruthy();const png=await result.body();expect(png.readUInt32BE(16)).toBe(size);expect(png.readUInt32BE(20)).toBe(size);}
 });
 test("fuel report and Atlas route link available",async({page})=>{
- await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Araç adı").fill("Test");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();const dialog=page.locator("#editor");await dialog.getByLabel("Araç adı").fill("Test");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
  for(const [km,liters] of [[100,40],[600,35]]){await page.getByRole("button",{name:"+ Yakıt ekle",exact:true}).click();await dialog.getByLabel("Kilometre",{exact:true}).fill(String(km));await dialog.getByLabel("Litre",{exact:true}).fill(String(liters));await dialog.getByLabel("Toplam tutar (TL)").fill(String(liters*50));await dialog.getByLabel("Depo tamamen doldu").check();await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(dialog).not.toBeVisible();}
  await page.getByRole("button",{name:"Rapor ve hesaplayıcı",exact:true}).click();await page.getByText("Yakıt tüketim geçmişi",{exact:true}).click();await expect(page.locator(".fuel-interval")).toContainText("7 L/100 km");await page.getByText("Yolculuk maliyeti hesapla",{exact:true}).click();await expect(page.getByRole("link",{name:"Türkiye Atlası ile rota planla"})).toHaveAttribute("href","https://cisey.github.io/turkiye-atlasi/");
 });
 
 test("merge backup adds records without replacing conflicting data",async({page})=>{
- await page.goto("/#house");await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
- const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=12");return db.all();});
+ await page.goto("/#house");await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.locator("#editor");await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
+ const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=13");return db.all();});
  await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("merge");
  const incoming={version:1,records:[{...rows[0],amount:999},{id:"new-item",type:"shopping",name:"Süt"}]};
  page.once("dialog",d=>d.accept());await page.getByLabel('Yedekten geri yükle',{exact:true}).setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(incoming))});
@@ -208,7 +208,7 @@ test("empty replacement has second confirmation and durable local recovery with 
  const empty={name:"empty.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[]}')};const input=page.getByLabel("Yedekten geri yükle",{exact:true});
  page.once("dialog",d=>d.accept());await input.setInputFiles(empty);const second=page.getByRole("dialog",{name:"Boş yedek uyarısı"});await expect(second).toBeVisible();await second.getByRole("button",{name:"Vazgeç",exact:true}).click();await expect(second).not.toBeVisible();await expect(input).toBeEnabled();
  await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("replace");
- const accept=d=>d.accept();page.on("dialog",accept);await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(empty);await expect(second).toBeVisible();await second.getByRole("button",{name:"Tüm kayıtları kaldır",exact:true}).click();await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");await expect.poll(()=>page.evaluate(async()=>{const db=await import("/db.js?v=12");return (await db.all()).length;})).toBe(0);await page.reload();await page.getByRole("button",{name:"Önceki veri kümesini geri al"}).click();await expect(page.locator("#notice")).toContainText("Önceki veri kümesi geri getirildi");page.off("dialog",accept);await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await context.close();
+ const accept=d=>d.accept();page.on("dialog",accept);await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(empty);await expect(second).toBeVisible();await second.getByRole("button",{name:"Tüm kayıtları kaldır",exact:true}).click();await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");await expect.poll(()=>page.evaluate(async()=>{const db=await import("/db.js?v=13");return (await db.all()).length;})).toBe(0);await page.reload();await page.getByRole("button",{name:"Önceki veri kümesini geri al"}).click();await expect(page.locator("#notice")).toContainText("Önceki veri kümesi geri getirildi");page.off("dialog",accept);await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await context.close();
 });
 test("record dialog accessible name and keyboard focus return",async({page})=>{await page.goto("/#house");const button=page.getByRole("button",{name:"+ Fatura ekle",exact:true});await button.focus();await page.keyboard.press("Enter");await expect(page.getByRole("dialog",{name:"Fatura ekle"})).toBeVisible();await page.keyboard.press("Escape");await expect(button).toBeFocused();});
 
@@ -226,4 +226,43 @@ test("restore first confirmation cancellation keeps data",async({page})=>{
  await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("replace");
  page.once("dialog",d=>d.dismiss());const input=page.getByLabel("Yedekten geri yükle",{exact:true});await input.setInputFiles({name:"empty.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[]}')});await expect(input).toHaveValue("");await expect(page.getByRole("dialog",{name:"Boş yedek uyarısı"})).not.toBeVisible();
  await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toBeVisible();
+});
+
+test("ambiguous imported fuel records are not reported until the user specifies order",async({page})=>{
+ await page.goto("/#settings");
+ const vehicle={id:"v",type:"vehicle",name:"Test otomobil",odometer:1000};
+ const base={id:"f1",type:"fuel",vehicle:"v",date:"2026-01-01",odometer:1000,liters:40,amount:2000,full:true,name:"Başlangıç"};
+ const full={...base,id:"f2",date:"2026-01-02",odometer:1500,liters:20,amount:1000,name:"Tam dolum"};
+ const partial={...full,id:"f3",liters:5,amount:250,full:false,name:"Kısmi dolum"};
+ page.once("dialog",d=>d.accept());
+ await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles({name:"fuel.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,records:[vehicle,base,full,partial]}))});
+ await expect(page.locator("#notice")).toContainText("4 kayıt eklendi");
+ await page.getByRole("button",{name:"Araç",exact:true}).click();
+ await expect(page.getByText(/Bazı dolumların sırası belirsiz/)).toBeVisible();
+ await expect(page.locator(".metric.tone-blue .stat")).toHaveText("—");
+ for(const [name,order] of [["Kısmi dolum","1"],["Tam dolum","2"]]){
+  await page.getByRole("heading",{name,exact:true}).locator("..").getByRole("button",{name:"Düzenle"}).click();
+  const editor=page.locator("#editor");await editor.getByLabel("Aynı gün ve km için dolum sırası (isteğe bağlı)").fill(order);
+  await editor.getByRole("button",{name:"Kaydet"}).click();await expect(editor).not.toBeVisible();
+ }
+ await expect(page.locator(".metric.tone-blue .stat")).toHaveText("5 L/100 km");
+ await expect(page.getByText(/Bazı dolumların sırası belirsiz/)).toHaveCount(0);
+});
+test("merge exposes contradictory chronology and retains both fuel records",async({page})=>{
+ await page.goto("/#settings");
+ const vehicle={id:"v",type:"vehicle",name:"Test otomobil",odometer:1000};
+ const fuel={id:"a",type:"fuel",vehicle:"v",date:"2026-01-03",odometer:1500,liters:20,amount:1000,full:true,name:"Sonraki tarih"};
+ const upload=async(records,expected)=>{
+  const confirmation=page.waitForEvent("dialog").then(async d=>{const message=d.message();await d.accept();return message;});
+  await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,records}))});
+  const message=await confirmation;if(expected)expect(message).toContain(expected);
+ };
+ await upload([vehicle,fuel]);await expect(page.locator("#notice")).toContainText("2 kayıt eklendi");
+ await upload([vehicle,{...fuel,id:"b",date:"2026-01-01",odometer:2000,name:"Önceki tarih"}],"tarih/km çelişkisi");
+ await expect(page.locator("#notice")).toContainText("Kilometre geçmişini kontrol edin");
+ await page.getByRole("button",{name:"Araç",exact:true}).click();
+ await expect(page.getByText(/Tarih ve kilometre çelişkisi var/)).toBeVisible();
+ await expect(page.locator(".metric.tone-blue .stat")).toHaveText("—");
+ await expect(page.getByRole("heading",{name:"Sonraki tarih",exact:true})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Önceki tarih",exact:true})).toBeVisible();
 });

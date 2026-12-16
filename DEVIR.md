@@ -46,3 +46,6 @@ ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarı
 
 ## 0.12
 0.11 CI: 49 model geçti, 12/13 browser; ikinci onay testi kırmızı. Boş yedek onayı artık uygulama dialog'u; gerçek iptal, silme, engellenen indirme altında kurtarma testleri korunur. v1→v2 kayıt koruma testi eklendi. Yeni CI açık.
+
+## 0.13
+0.12 CI 14/15 browser; tek sorun eski editör seçicisi. Yeni ikinci onay ve v1→v2 migration geçti. Seçici düzeltildi, iki yakıt regresyon senaryosu eklendi. Başlangıç DB hatasında boş uygulama gösterilmez. Yeni CI bekliyor.

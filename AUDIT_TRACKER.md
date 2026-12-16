@@ -13,3 +13,6 @@ Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranı�
 
 ## 0.12 ara doğrulama
 0.11 CI 49810034793: model başarılı, Chromium 12/13; ASA-04 birleştirme ve ASA-07 odak testi geçti, ASA-01 ikinci onay senaryosu başarısız (yalnız bir native dialog görüldü). 0.12 ikinci onayı gerçek uygulama dialog'una taşıdı; test hem iptali hem tam silme ve kurtarmayı kontrol ediyor, beklentiler gevşetilmedi. Yedek işlemi sırasında focus refresh engellendi, seçim dosya okunmadan yakalanıyor. v1→v2 veri koruma ve ilk onay iptal senaryoları eklendi. Yeni CI ve bağımsız doğrulama açık.
+
+## 0.13 ara doğrulama
+0.12 CI 49810570643: 49 model geçti, Chromium 14/15. ASA-01 boş paket iptal/silme/kurtarma ve v1→v2 yükseltme testleri geçti. Tek başarısızlık eski yakıt testinin iki dialog eşlemesi. Editör seçicisi #editor ile sınırlandı, bütün beklentiler korundu. ASA-02/03 için iki kullanıcı arayüzü regresyonu eklendi. Başlangıçta DB açılamazsa boş verilerle gezinme engellendi. Yeni CI ve bağımsız doğrulama bekliyor.
