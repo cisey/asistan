@@ -1,0 +1,9 @@
+# Yol haritası
+
+1. Ortak altyapı ve temel kayıt ekranları.
+2. Gerçek cihaz testleri ve güvenli veri bütünlüğü; otomatik testler.
+3. Araç: periyodik bakım, sigorta/MTV/muayene, lastik, yol maliyeti, raporlar.
+4. Ev: tekrarlı ödeme geçmişi, sayaçlar, garanti/fatura ekleri, alışveriş, grafikler.
+5. İsteğe bağlı Türkiye Atlası ve diğer kişisel araç bağlantıları.
+
+Sunucu veya ücretli API kullanılmayacak. Yerel veri ve JSON yedekleme korunacak.

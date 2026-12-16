@@ -1,0 +1,12 @@
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate} from "../model.js";
+const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
+const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
+test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
+test("partial fill included only in completed intervals",()=>assert.deepEqual(consumption([fuel("a",100,40,true),fuel("b",300,10,false),fuel("c",600,25,true),fuel("d",700,10,false)],"v"),{km:500,liters:35,per100:7,costPerKm:0.4}));
+test("vehicle isolation",()=>assert.equal(consumption([fuel("a",100,40,true),fuel("b",600,35,true)],"other"),null));
+test("bad numeric record rejected",()=>assert.throws(()=>validate(fuel("a",100,-1,true),[v])));
+test("foreign vehicle rejected",()=>assert.throws(()=>validate(fuel("a",100,20,true),[])));
+test("backup duplicate rejected",()=>assert.throws(()=>backupRecords({version:1,records:[v,v]})));
+test("backup valid",()=>assert.deepEqual(backupRecords({version:1,records:[v]}),[v]));
+test("calendar date",()=>{assert.equal(validDate("2026-02-30"),false);assert.equal(validDate("2026-12-16"),true);});
+test("month totals",()=>assert.equal(monthly([fuel("a",100,10,true,350)],["fuel"],"2026-12"),350));
