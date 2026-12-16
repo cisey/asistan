@@ -12,3 +12,5 @@ Sonraki: tarayıcı kabul testleri, veri bütünlüğü (eşzamanlı düzenleme)
 
 ## Aşama 2
 Araç resmî işlemleri, lastikler, km/tarih hatırlatmaları, seyahat maliyeti, yıllık grafik; ev sayaçları, alışveriş, abonelik ödeme geçmişi ve vade ilerletme eklendi. Abonelik ödemesi ile vade tek işlemde kaydedilir; silinen ödeme vadesi otomatik geri alınmaz. Yıllık grafik kayıtlı giderleri gösterir (fatura tahakkuku dahil). Sayaç düşüşünde tüketim tahmini yapılmaz. Hatırlatmalar uygulama içinde; arka plan bildirimi yok. Aynı adlı bakımın yeni tarihli kaydı eski uyarının yerine geçer. Gerçek tarayıcı/çevrimdışı ve IndexedDB işlem testleri bekliyor. İlk CI başarılı (49780755783). Yeni model assertion'ları araç ortamında çalıştırıldı: 19/19.
+
+Tarayıcı kabul testleri CI'a eklendi: 390 px Chromium, araç/yakıt kayıtları, yenileme, geçersiz yedek, geri yükleme, çevrimdışı yeniden açılış ve abonelik ödeme/vade kontrolü. Playwright yalnız geliştirme/test bağımlılığı; uygulama harici kitaplık yüklemez. Sonuç henüz doğrulanmadı.
