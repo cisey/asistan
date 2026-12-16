@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus,csvCell,recordsCsv,latestFuelPrice,latestKm,fuelIntervals,mergeBackup,backupSummary} from "../model.js";
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus,csvCell,recordsCsv,latestFuelPrice,latestKm,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity} from "../model.js";
 const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
 const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
 test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
@@ -19,7 +19,7 @@ test("meter consumption and resets",()=>{const a={type:"meter",category:"gas",na
 test("trip calculation",()=>assert.deepEqual(tripCost(500,6,50),{liters:30,cost:1500}));
 test("negative trip inputs rejected",()=>assert.throws(()=>tripCost(-5,6,50)));
 test("annual monthly sums",()=>assert.deepEqual(annualSeries([fuel("a",100,20,true,200)],["fuel"],"2026"),[0,0,0,0,0,0,0,0,0,0,0,200]));
-test("same odometer full fills retained for next completed interval",()=>assert.deepEqual(consumption([fuel("a",100,40,true),fuel("b",100,5,true),fuel("c",600,30,true)],"v"),{km:500,liters:35,per100:7,costPerKm:0.4}));
+test("same odometer full fills retained for next completed interval",()=>assert.deepEqual(consumption([{...fuel("a",100,40,true),order:1},{...fuel("b",100,5,true),order:2},fuel("c",600,30,true)],"v"),{km:500,liters:35,per100:7,costPerKm:0.4}));
 
 test("attachment backup preserved",()=>{const a={name:"fatura.pdf",mime:"application/pdf",data:"JVBERi0xLjQK"};const r={id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:50,attachment:a};assert.deepEqual(backupRecords({version:1,records:[r]})[0].attachment,a);});
 test("attachment type mismatch rejected",()=>assert.throws(()=>validateAttachment({name:"bad.pdf",mime:"application/pdf",data:"aGVsbG8="},"bill")));
@@ -50,3 +50,9 @@ test("merge rejects invalid incoming backup",()=>assert.throws(()=>mergeBackup([
 test("backup strips empty optional values without losing false or zero",()=>{const r={id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:0,paid:false,due:null};assert.deepEqual(backupRecords({version:1,records:[r]})[0],{id:"b",type:"bill",name:"Su",date:"2026-12-16",amount:0,paid:false});});
 test("backup summary counts records and document metadata",()=>{const s=backupSummary([v,{id:"a",type:"bill",attachment:{name:"a.pdf"}}]);assert.equal(s.count,2);assert.equal(s.vehicles,1);assert.equal(s.documents,1);assert.equal(s.bytes>0,true);});
 test("backup UTF-8 size counts multibyte characters",()=>{const a=backupSummary([{name:"a"}]),b=backupSummary([{name:"ş"}]),c=backupSummary([{name:"🚗"}]);assert.equal(b.bytes-a.bytes,1);assert.equal(c.bytes-a.bytes,3);});
+
+test("ambiguous mixed fills are excluded regardless of array order",()=>{const a=fuel("a",100,40,true),b=fuel("b",600,20,true),c=fuel("c",600,5,false);assert.equal(consumption([a,b,c],"v"),null);assert.equal(consumption([a,c,b],"v"),null);assert.equal(fuelAmbiguity([a,b,c],"v"),1);assert.equal(consumption([a,{...b,order:2},{...c,order:1}],"v").per100,5);assert.equal(consumption([a,{...b,order:1},{...c,order:2}],"v").per100,4);});
+test("ambiguous full fills do not invent a sequence",()=>{const a=fuel("a",100,40,true),b=fuel("b",100,5,true),c=fuel("c",600,30,true);assert.equal(consumption([a,b,c],"v"),null);assert.equal(consumption([b,a,c],"v"),null);});
+test("merge surfaces contradictory mileage without deleting records or reversing intervals",()=>{const a={...fuel("a",1500,20,true),date:"2026-01-03"},b={...fuel("b",2000,20,true),date:"2026-01-01"};const merged=mergeBackup([v,a],[v,b]);assert.deepEqual(merged.mileageConflicts,["v"]);assert.equal(merged.records.length,3);assert.deepEqual(fuelIntervals(merged.records,"v"),[]);});
+test("valid chronological records and same-day odometer changes are allowed",()=>assert.deepEqual(mileageConflicts([fuel("a",100,20,true),fuel("b",200,20,true)]),[]));
+test("dolum order must be positive integer",()=>assert.throws(()=>validate({...fuel("a",100,20,true),order:0},[v])));

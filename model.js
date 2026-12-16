@@ -2,7 +2,7 @@ export const choices={official:[["inspection","Muayene"],["traffic","Trafik sigo
 export const types={
 vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1]]},
 mileage:{title:"Kilometre kayıtları",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["name","Not","text"]]},
-fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["name","İstasyon","text"]]},
+fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["order","Aynı gün ve km için dolum sırası (isteğe bağlı)","number"],["name","İstasyon","text"]]},
 service:{title:"Araç bakımı",fields:[["vehicle","Araç","vehicle",1],["name","İşlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"],["dueKm","Sonraki bakım kilometresi","number"]]},
 carExpense:{title:"Araç gideri",fields:[["vehicle","Araç","vehicle",1],["name","Gider adı","text",1],["date","Tarih","date",1],["amount","Tutar (TL)","number",1],["due","Yenileme / son tarih","date"]]},
 bill:{title:"Fatura",fields:[["name","Fatura türü","text",1],["date","Fatura tarihi","date",1],["amount","Tutar (TL)","number",1],["due","Son ödeme tarihi","date"],["paid","Ödendi","checkbox"]]},
@@ -25,6 +25,7 @@ export function validate(r,all=[]){
  if(kind==="checkbox"&&typeof v!=="boolean")throw Error(label+" geçersiz.");
  if(kind==="vehicle"&&!all.some(x=>x.type==="vehicle"&&x.id===v))throw Error("Araç bulunamadı.");
  if(Object.hasOwn(choices,kind)&&!choices[kind].some(([id])=>id===v))throw Error(label+" geçersiz.");
+ if(key==="order"&&(!Number.isInteger(v)||v<1||v>9999))throw Error("Dolum sırası 1–9999 arasında tam sayı olmalı.");
  if(key==="anchor"&&(!Number.isInteger(v)||v<1||v>31))throw Error("Ödeme günü 1–31 arasında olmalı.");
  if(["odometer","dueKm"].includes(key)&&!Number.isInteger(v))throw Error(label+" tam sayı olmalı.");
  if(kind==="text"&&(typeof v!=="string"||v.length>500||!v.trim()))throw Error(label+" geçersiz.");
@@ -40,16 +41,26 @@ export function backupRecords(raw){
  const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
  return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)&&r[k]!==null&&r[k]!=="").map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
 }
+export function mileageConflicts(records){
+ const groups=new Map(),bad=new Set();
+ for(const r of records){if(!r.vehicle||!r.date||!Number.isFinite(r.odometer))continue;if(!groups.has(r.vehicle))groups.set(r.vehicle,[]);groups.get(r.vehicle).push(r);}
+ for(const [id,rs] of groups){rs.sort((a,b)=>a.date.localeCompare(b.date)||a.odometer-b.odometer);let max=-1;for(const r of rs){if(r.odometer<max)bad.add(id);max=Math.max(max,r.odometer);}}
+ return [...bad];
+}
+export function fuelAmbiguity(records,vehicle){
+ const groups=new Map();for(const r of records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle)){const key=r.date+":"+r.odometer;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ return [...groups.values()].filter(g=>g.length>1&&g.some(r=>r.full)&&(!g.every(r=>Number.isInteger(r.order)&&r.order>0)||new Set(g.map(r=>r.order)).size!==g.length)).length;
+}
 export function fuelIntervals(records,vehicle){
- const rows=records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle).sort((a,b)=>a.odometer-b.odometer||a.date.localeCompare(b.date));
+ // A contradictory mileage history makes every interval for this vehicle untrustworthy.
+ if(mileageConflicts(records).includes(vehicle))return [];
+ const rows=records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle).sort((a,b)=>a.odometer-b.odometer||a.date.localeCompare(b.date)||(a.order??0)-(b.order??0));
  let base=null,liters=0,cost=0;const intervals=[];
- for(const r of rows){
-  if(base){liters+=r.liters;cost+=r.amount;}
-  if(r.full){
-   if(base&&r.odometer===base.odometer)continue;
-   if(base&&r.odometer>base.odometer){const km=r.odometer-base.odometer;intervals.push({from:base.date,to:r.date,km,liters,cost,per100:liters*100/km,costPerKm:cost/km});}
-   base=r;liters=0;cost=0;
-  }
+ for(let i=0;i<rows.length;){
+  let j=i+1;while(j<rows.length&&rows[j].date===rows[i].date&&rows[j].odometer===rows[i].odometer)j++;
+  const group=rows.slice(i,j);i=j;
+  if(group.length>1&&group.some(r=>r.full)&&(!group.every(r=>Number.isInteger(r.order)&&r.order>0)||new Set(group.map(r=>r.order)).size!==group.length)){base=null;liters=0;cost=0;continue;}
+  for(const r of group){if(base){liters+=r.liters;cost+=r.amount;}if(r.full){if(base&&r.odometer===base.odometer)continue;if(base&&r.odometer>base.odometer){const km=r.odometer-base.odometer;intervals.push({from:base.date,to:r.date,km,liters,cost,per100:liters*100/km,costPerKm:cost/km});}base=r;liters=0;cost=0;}}
  }
  return intervals;
 }
@@ -148,9 +159,9 @@ export function csvCell(value){
  return '"'+s.replaceAll('"','""')+'"';
 }
 export function recordsCsv(records,all=records){
- const header=["Kayıt türü","Ad","Araç","Tarih","Tutar (TL)","Kilometre","Litre","Son tarih","Sonraki bakım km","Kategori","Durum","Tam depo","Ödeme sıklığı","Ödenen vade","Sayaç değeri","Not","Belge adı","Kayıt kimliği"];
+ const header=["Kayıt türü","Ad","Araç","Tarih","Tutar (TL)","Kilometre","Litre","Son tarih","Sonraki bakım km","Kategori","Durum","Tam depo","Dolum sırası","Ödeme sıklığı","Ödenen vade","Sayaç değeri","Not","Belge adı","Kayıt kimliği"];
  const vehicleNames=new Map(all.filter(r=>r.type==="vehicle").map(r=>[r.id,r.name]));
- const rows=records.map(r=>{const categoryKind=types[r.type]?.fields.find(([k])=>k==="category")?.[2];return [types[r.type]?.title||r.type,r.name,vehicleNames.get(r.vehicle)||"",r.date,r.amount,r.odometer,r.liters,r.due,r.dueKm,choices[categoryKind]?.find(([id])=>id===r.category)?.[1],typeof r.paid==="boolean"?(r.paid?"Evet":"Hayır"):"",typeof r.full==="boolean"?(r.full?"Evet":"Hayır"):"",choices.cycle.find(([id])=>id===r.cycle)?.[1],r.period,r.reading,r.detail,r.attachment?.name,r.id];});
+ const rows=records.map(r=>{const categoryKind=types[r.type]?.fields.find(([k])=>k==="category")?.[2];return [types[r.type]?.title||r.type,r.name,vehicleNames.get(r.vehicle)||"",r.date,r.amount,r.odometer,r.liters,r.due,r.dueKm,choices[categoryKind]?.find(([id])=>id===r.category)?.[1],typeof r.paid==="boolean"?(r.paid?"Evet":"Hayır"):"",typeof r.full==="boolean"?(r.full?"Evet":"Hayır"):"",r.order,choices.cycle.find(([id])=>id===r.cycle)?.[1],r.period,r.reading,r.detail,r.attachment?.name,r.id];});
  return "\uFEFF"+[header,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n")+"\r\n";
 }
 export function latestFuelPrice(records,vehicle){
@@ -163,7 +174,7 @@ export function mergeBackup(current,incoming){
  let added=0,unchanged=0,conflicts=0;
  for(const r of checked){if(!map.has(r.id)){map.set(r.id,r);added++;}else if(sameRecord(map.get(r.id),r)){unchanged++;}else conflicts++;}
  const records=backupRecords({version:1,records:[...map.values()]});
- return {records,added,unchanged,conflicts};
+ return {records,added,unchanged,conflicts,mileageConflicts:mileageConflicts(records)};
 }
 export function backupSummary(records){
  let bytes=0;for(const char of JSON.stringify({version:1,records})){const cp=char.codePointAt(0);bytes+=cp<=127?1:cp<=2047?2:cp<=65535?3:4;}

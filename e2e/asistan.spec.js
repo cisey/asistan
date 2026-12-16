@@ -30,11 +30,12 @@ test("vehicle records, fuel, backup restore and offline reopen",async({page,cont
  expect(download.suggestedFilename()).toMatch(/^asistan-.*\.json$/);
  const file=await download.path();
  page.once("dialog",d=>d.accept());
- await page.locator('input[type=file]').setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[{}]}')});
+ await page.getByLabel('Yedekten geri yükle',{exact:true}).setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[{}]}')});
  await expect(page.locator("#notice")).toContainText("Yükleme başarısız");
  page.removeAllListeners("dialog");
  page.once("dialog",d=>d.accept());
- await page.locator('input[type=file]').setInputFiles(file);
+ await page.getByLabel("Geri yükleme yöntemi").selectOption("replace");
+ await page.getByLabel('Yedekten geri yükle',{exact:true}).setInputFiles(file);
  await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
  await page.reload();
@@ -137,7 +138,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.10",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.11",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -193,9 +194,20 @@ test("fuel report and Atlas route link available",async({page})=>{
 
 test("merge backup adds records without replacing conflicting data",async({page})=>{
  await page.goto("/#house");await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
- const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=10");return db.all();});
+ const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=11");return db.all();});
  await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("merge");
  const incoming={version:1,records:[{...rows[0],amount:999},{id:"new-item",type:"shopping",name:"Süt"}]};
- page.once("dialog",d=>d.accept());await page.locator('input[type=file]').setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(incoming))});
+ page.once("dialog",d=>d.accept());await page.getByLabel('Yedekten geri yükle',{exact:true}).setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(incoming))});
  await expect(page.locator("#notice")).toContainText("1 kayıt eklendi");await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await expect(page.getByRole("heading",{name:"Süt",exact:true})).toBeVisible();
 });
+
+test("empty replacement has second confirmation and durable local recovery with downloads blocked",async({browser})=>{
+ const context=await browser.newContext({acceptDownloads:false});const page=await context.newPage();await page.goto("/#house");
+ await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.getByRole("dialog",{name:"Fatura ekle"});await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Yedek",exact:true}).click();const mode=page.getByLabel("Geri yükleme yöntemi");await expect(mode).toHaveValue("merge");await mode.selectOption("replace");
+ const empty={name:"empty.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[]}')};const input=page.getByLabel("Yedekten geri yükle",{exact:true});
+ let n=0;const cancelSecond=d=>{n++;return n===1?d.accept():d.dismiss();};page.on("dialog",cancelSecond);await input.setInputFiles(empty);await expect.poll(()=>n).toBe(2);page.off("dialog",cancelSecond);
+ await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("replace");
+ const accept=d=>d.accept();page.on("dialog",accept);await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(empty);await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");await page.reload();await page.getByRole("button",{name:"Önceki veri kümesini geri al"}).click();await expect(page.locator("#notice")).toContainText("Önceki veri kümesi geri getirildi");page.off("dialog",accept);await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await context.close();
+});
+test("record dialog accessible name and keyboard focus return",async({page})=>{await page.goto("/#house");const button=page.getByRole("button",{name:"+ Fatura ekle",exact:true});await button.focus();await page.keyboard.press("Enter");await expect(page.getByRole("dialog",{name:"Fatura ekle"})).toBeVisible();await page.keyboard.press("Escape");await expect(button).toBeFocused();});

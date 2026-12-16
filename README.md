@@ -17,3 +17,6 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme. Uygulama
 
 ## Lisans
 [MIT](LICENSE). Bu sürümde dış projelerden kaynak kod alınmamıştır.
+
+## Gizlilik ve kurtarma
+Aynı cisey.github.io origin'indeki diğer sayfalar tarayıcı depolamasına erişebilir; /asistan/ güvenlik sınırı değildir. Hassas belge saklamayın. Ayrı origin önerilir. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).

@@ -1,0 +1,12 @@
+# Bağımsız denetim bulgu takibi — 0.11
+Kaynak denetim: af478fc7f84ac2b31e77d4d5931af523475aef2b; 44/44 model, 10/11 Chromium. Pages başarılı, browser CI başarısız.
+| Bulgu | Yapılan | Durum |
+|---|---|---|
+| ASA-01 | Birleştirme varsayılan, boş yedek ikinci onay, aynı IndexedDB transaction içinde önceki veri kümesi ayrı recovery store'da, geri al ile takas. Tek kopya; tarayıcı silinirse kaybolur. | CI ve bağımsız tekrar bekliyor |
+| ASA-02 | İsteğe bağlı sıra, belirsiz tam dolum grupları dışlanır, UI uyarısı. Eski aynı km testi açık sıra ile aynı beklentiyi koruyor; yeni belirsizlik regresyonları var. | Model kontrolü geçti, bağımsız tekrar bekliyor |
+| ASA-03 | Birleşimde tarih/km çelişkisi bildiriliyor; kayıtlar korunur, etkilenen aracın tüm yakıt istatistiği geçici gizlenir (muhafazakâr). | Model kontrolü geçti, bağımsız tekrar bekliyor |
+| ASA-04 | Yedekten geri yükle etiketiyle seçici, eski replace akışı açıkça seçilir. Beklentiler korunur. | CI bekliyor |
+| ASA-05 | README ve arayüzde same-origin, hassas belge uyarısı. Ayrı origin sağlanmadı. | Açık |
+| ASA-06 | Erken vade onayı belirginleştirildi; otomatik geri alma yok. | Kısmi, tekrar bekliyor |
+| ASA-07 | aria-labelledby ve klavye odak testi. | CI bekliyor |
+Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranışı doğrulanmadı. DB v2 yükseltmesinde eski sekmeler kapanmalı; veri deposu adı değişmedi. Ücretli servis yok.

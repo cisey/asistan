@@ -40,3 +40,6 @@ CI 49795753981 başarılı. 192/512 PNG kurulum ikonları, Apple touch icon, des
 
 ## Sürüm 0.10 — yedek güvenliği
 CI 49796403348 başarılı; kullanıcı 0.9 canlı ekranını gösterdi. JSON birleştirme mevcut kaydı korur, yalnız yeni kimlik ekler ve çakışmayı bildirir. Tam geri yükleme öncesi eski kayıtların JSON indirmesi başlatılır (dosyanın diske kaydedildiği garanti edilemez). Yedek özeti, son indirme isteği ve kalıcı depolama isteği eklendi. Yedekler şifreli değildir. 44 model assertion geçti; yeni birleştirme tarayıcı testi eklendi. AUDIT_REQUEST.md hazır; bağımsız denetim yapılmadı. DB adı/şeması değişmedi.
+
+## 0.11 — bağımsız denetim düzeltmeleri
+ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarılı; Chromium ve yeni DB v2 migration bağımsız doğrulama bekliyor. 0.10 denetiminde browser CI 10/11; bunu başarı kabul etmiyoruz. Kayıtlar korunur; eski sekmeler yükseltmeyi bloke edebilir, tümünü kapatıp tekrar açın. ASA-05 ayrı origin açık.
