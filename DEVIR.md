@@ -28,3 +28,6 @@ CI 49784385054: 26 model ve üç Chromium senaryosu başarılı. Yazma/silme/abo
 
 ## Mobil güncelleme ve ana sayfa
 CI 49788288464 başarılı. Kullanıcı ekranında eski sürüm görünüyordu; cache-first worker eski sayfayı tutabildiğinden v6'da yeni worker tüm varlıkları önbelleğe aldıktan sonra aktive oluyor, dosya URL'leri sürümlendi, sürüm ve manuel güncelleme kontrolü eklendi. Açık kayıt formu otomatik yenilenmez. Ana sayfa modül kartlarının tamamı tıklanabilir, ayrı Aç düğmesi ve tekrar eden açıklama kaldırıldı. Veritabanı adı/şeması değişmedi. Canlı Pages erişimi araçtan doğrulanamadı; yeni CI sonucu açık.
+
+## Sürüm 0.7 — kayıt odaklı mobil görünüm
+Önceki CI 49792851374 başarılı. Kullanıcının telefon görüntüsü kompakt renkli tasarımın ulaştığını gösterdi. Araç ve ev modüllerinde hızlı ekleme düğmeleri, kayıt ve rapor görünümleri ayrıldı. Varsayılan kayıt ekranı; raporlar ve yol hesabı ayrı düğmeden açılır. 320 px hızlı ekleme ve rapor erişimi senaryosu eklendi. IndexedDB adı/şeması değişmedi. Yeni CI sonucu henüz doğrulanmadı.

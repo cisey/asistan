@@ -1,5 +1,5 @@
-const CACHE="cisey-asistan-v6";
-const ASSETS=["./","./index.html","./style.css?v=6","./app.js?v=6","./model.js?v=6","./db.js?v=6","./manifest.webmanifest","./icon.svg"];
+const CACHE="cisey-asistan-v7";
+const ASSETS=["./","./index.html","./style.css?v=7","./app.js?v=7","./model.js?v=7","./db.js?v=7","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting();})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();await Promise.all((await caches.keys()).filter(k=>k.startsWith("cisey-asistan-")&&k!==CACHE).map(k=>caches.delete(k)));})()));
 self.addEventListener("fetch",e=>{const url=new URL(e.request.url),scope=new URL(self.registration.scope);if(e.request.method!=="GET"||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;

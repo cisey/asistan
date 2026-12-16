@@ -137,10 +137,35 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.6",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.7",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
  await page.getByRole("button",{name:/Ev Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Ev Asistanı",exact:true})).toBeVisible();
+});
+
+test("quick entry and separate reports remain accessible on compact screens",async({page})=>{
+ await page.setViewportSize({width:320,height:720});
+ await page.goto("/#car");
+ await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
+ const dialog=page.locator("dialog");
+ await dialog.getByLabel("Araç adı").fill("Test");
+ await dialog.getByLabel("Başlangıç kilometresi").fill("100");
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await page.getByRole("button",{name:"+ Yakıt ekle",exact:true}).click();
+ await expect(dialog.getByRole("heading",{name:"Yakıt ekle",exact:true})).toBeVisible();
+ await dialog.getByRole("button",{name:"Kapat"}).click();
+ await expect(page.getByText("Yolculuk maliyeti hesapla",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Rapor ve hesaplayıcı",exact:true}).click();
+ await expect(page.getByText("Yolculuk maliyeti hesapla",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Kayıtlar",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Yakıt",exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.getByRole("button",{name:"Ev",exact:true}).click();
+ await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();
+ await expect(dialog.getByRole("heading",{name:"Fatura ekle",exact:true})).toBeVisible();
+ await dialog.getByRole("button",{name:"Kapat"}).click();
+ await page.getByRole("button",{name:"Rapor ve tüketim",exact:true}).click();
+ await expect(page.getByText("Yıllık gider raporu",{exact:true})).toBeVisible();
 });

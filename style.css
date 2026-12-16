@@ -68,3 +68,11 @@ dialog .heading{margin:0}
 @media(max-width:350px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .stat{font-size:16px}.record-vehicle{grid-template-columns:1fr}.record-vehicle .actions{grid-column:1;grid-row:3;justify-content:flex-start}nav button{font-size:12px}}
 
 .home-modules{margin-top:9px}.module-card{text-align:left;display:grid;gap:3px;min-width:0;align-content:start;color:var(--ink);border-left:3px solid var(--tone);padding:10px;min-height:100px}.module-head{display:flex;align-items:center;justify-content:space-between;gap:3px;color:var(--tone);font-size:14px}.module-arrow{font-size:20px;line-height:1}.module-card small{font-size:11px;line-height:1.3}.module-card .stat{color:var(--tone);font-size:20px;margin:4px 0 0}.version-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px}.version-line button{font-size:12px;min-height:36px;padding:4px 7px} #updateState:empty{display:none}
+
+/* Compact in-module navigation and daily quick actions. */
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.quick-action{min-width:0;padding:5px 3px;min-height:42px;font-size:12px;font-weight:650;color:var(--tone);border-color:var(--tone);background:var(--panel);white-space:normal}
+.module-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:9px;margin:8px 0}
+.module-tabs button{min-height:40px;padding:5px 4px;font-size:13px;border-color:transparent;background:transparent}
+.module-tabs button[aria-pressed=true]{color:var(--module,var(--accent));background:var(--module-bg,var(--active));border-color:var(--module,var(--accent));font-weight:700}
+@media(max-width:350px){.quick-action{font-size:11px}.module-tabs button{font-size:12px}}
