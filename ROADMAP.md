@@ -9,3 +9,5 @@
 Sunucu veya ücretli API kullanılmayacak. Yerel veri ve JSON yedekleme korunacak.
 
 Aşama 3/4'ün ilk kayıt ve hesaplama özellikleri eklendi; gerçek cihaz kabulü, garanti ekleri, bildirim stratejisi ve veri aktarımı henüz açık.
+
+Aşama 3: temel belge eki, filtreleme ve ana sayfa özetleri eklendi. Cihaz kabulü, çoklu belge, gelişmiş raporlar ve Atlas bağlantısı açık.

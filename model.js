@@ -30,12 +30,14 @@ export function validate(r,all=[]){
  }
  if(r.type==="service"&&r.dueKm!==undefined&&r.dueKm<r.odometer)throw Error("Sonraki bakım kilometresi mevcut kilometreden küçük olamaz.");
  if(r.date&&r.due&&r.due<r.date&&["service","official","homeService","item"].includes(r.type))throw Error("Sonraki tarih işlem tarihinden önce olamaz.");
+ if(r.attachment!==undefined)validateAttachment(r.attachment,r.type);
  return r;
 }
 export function backupRecords(raw){
  if(!raw||raw.version!==1||!Array.isArray(raw.records)||raw.records.length>50000)throw Error("Yedek biçimi desteklenmiyor.");
  const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
- return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)).map(([k])=>[k,r[k]])]));
+ checkStorageSize(raw.records);
+ return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)).map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
 }
 export function consumption(records,vehicle){
  const rows=records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle).sort((a,b)=>a.odometer-b.odometer||a.date.localeCompare(b.date));
@@ -88,3 +90,19 @@ export function meterSummary(records){
 }
 export function tripCost(km,per100,price){if(![km,per100,price].every(x=>Number.isFinite(x)&&x>=0))throw Error("Geçersiz yol bilgisi.");const liters=km*per100/100;return {liters,cost:liters*price};}
 export function annualSeries(records,keys,year){return Array.from({length:12},(_,i)=>monthly(records,keys,year+"-"+String(i+1).padStart(2,"0")));}
+
+export const attachmentTypes=["bill","item","homeService","service","official","carExpense","tire"];
+export const documentMimes={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","application/pdf":"pdf"};
+export function validateAttachment(a,type){
+ if(!attachmentTypes.includes(type)||!a||typeof a!=="object"||typeof a.name!=="string"||!a.name.trim()||a.name.length>200||/[\\/\u0000-\u001f\u007f]/.test(a.name)||!Object.hasOwn(documentMimes,a.mime)||typeof a.data!=="string"||a.data.length>1398104||a.data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(a.data))throw Error("Belge geçersiz veya 1 MiB sınırını aşıyor.");
+ const prefixes={"image/png":"iVBORw0KGgo","image/jpeg":"/9j/","image/webp":"UklGR","application/pdf":"JVBERi0"};
+ if(!a.data.startsWith(prefixes[a.mime]))throw Error("Belge türü ile içeriği uyuşmuyor.");
+}
+export function checkStorageSize(rows){if(JSON.stringify(rows).length>5000000)throw Error("Yerel kayıt/yedek sınırı doldu. Önce yedek alın ve gereksiz belgeleri kaldırın.");}
+export function recordMatches(r,query="",month="",vehicleName=""){
+ if(month&&r.date&&!r.date.startsWith(month))return false;
+ if(month&&!r.date)return false;
+ const hay=[r.name,r.detail,r.date,r.due,r.amount,r.odometer,vehicleName,types[r.type]?.title,choices[types[r.type]?.fields.find(([k])=>k==="category")?.[2]]?.find(([id])=>id===r.category)?.[1]].filter(x=>x!==undefined).join(" ").toLocaleLowerCase("tr-TR");
+ return query.trim().toLocaleLowerCase("tr-TR").split(/\s+/).every(x=>hay.includes(x));
+}
+export function costBreakdown(records,keys,month){return keys.map(type=>({type,amount:monthly(records,[type],month)}));}
