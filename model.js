@@ -166,8 +166,14 @@ export function recordsCsv(records,all=records){
  return "\uFEFF"+[header,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n")+"\r\n";
 }
 export function latestFuelPrice(records,vehicle){
- const r=records.filter(x=>x.type==="fuel"&&x.vehicle===vehicle&&x.liters>0).sort((a,b)=>b.date.localeCompare(a.date)||b.odometer-a.odometer)[0];
- return r?r.amount/r.liters:null;
+ const rows=records.filter(x=>x.type==="fuel"&&x.vehicle===vehicle&&x.liters>0).sort((a,b)=>b.date.localeCompare(a.date)||b.odometer-a.odometer);
+ if(!rows.length)return null;
+ const latest=rows[0],group=rows.filter(r=>r.date===latest.date&&r.odometer===latest.odometer);
+ if(group.length>1){
+  if(!group.every(r=>Number.isInteger(r.order)&&r.order>0)||new Set(group.map(r=>r.order)).size!==group.length)return null;
+  group.sort((a,b)=>b.order-a.order);
+ }
+ return group[0].amount/group[0].liters;
 }
 
 export function mergeBackup(current,incoming){

@@ -52,3 +52,6 @@ ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarı
 
 ## 0.14
 0.13 CI başarılı. Güvenli son abonelik ödemesi geri alma, yedek metadata doğrulama ve model/tarayıcı testleri eklendi. 53 model kontrolü araç ortamında geçti. Origin yalıtımı açık; hassas veri için kullanılmamalı. İkinci bağımsız denetim bekliyor.
+
+## 0.15
+İkinci bağımsız denetimde 0.14 hassas olmayan kişisel kayıtlar için kabul edildi (53/53 Node, 18/18 Chromium). ASA-08 ve ASA-09 düzeltmeleri eklendi. 56 model assertion geçti; yeni 20 Chromium senaryosu CI bekliyor. ASA-05 açık, veri şeması değişmedi. Genel üçüncü denetim yerine hedefli kabul önerildi.

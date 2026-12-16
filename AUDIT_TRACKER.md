@@ -19,3 +19,6 @@ Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranı�
 
 ## 0.14
 0.13 CI 49811388266 başarılı (49 model, 17 Chromium). ASA-06: yeni ödemelerde önceki abonelik bilgisi kaydedilir, son ödeme ve değiştirilmemiş abonelik için tek IndexedDB transaction ile geri alma; eski ödemelere tahmini geri alma yok. İlişkili ödeme düzenleme kapatıldı; geçmişten silme ayrı ve vade geri alınmaz. ASA-05: ayrı origin sağlanmadı; hassas belge saklama uyarısı sürüyor. 53 model kontrolü geçti; yeni CI ve bağımsız denetim bekliyor.
+
+## İkinci bağımsız denetim ve 0.15
+Denetlenen SHA 6ee2ce4763f43d63aacdb6e52a7c30cd30a891c0: bağımsız raporda 53/53 Node, 18/18 Chromium, üç mutasyon farkı doğrulandı; CI 49811905397 ve Pages 49811902929 başarılı, 10/10 canlı dosya eşleşti. ASA-01/02/03/04/06/07 bağımsız kapandı. ASA-05 açık (ayrı origin yok), hassas evrak için kabul yok. ASA-08 son fiyat: eşit tarih/km için benzersiz pozitif sıra zorunlu, yoksa fiyat boş ve açıklama var. ASA-09 bölüm geçişinde yeniden çizilen seçili düğmeye odak döner. 56 model assertion araç ortamında geçti. 2 yeni hedefli Chromium senaryosu; CI ve hedefli bağımsız kabul bekliyor. Fiziksel mobil, doğal kota/disk, Excel açık.
