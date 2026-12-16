@@ -25,3 +25,6 @@ Denetlenen SHA 6ee2ce4763f43d63aacdb6e52a7c30cd30a891c0: bağımsız raporda 53/
 
 ## 0.16
 0.15 CI 49813743093: Node 56/56, Chromium 19/20. ASA-08 tarayıcı kabulü geçti; ek 7 model vakası ve iki geçici mutasyon (sıralamayı kaldırma ve belirsizlik kontrolünü kaldırma) beklenen farkı gösterdi. ASA-09 Ev Tab testi başarısız: seçili düğmeden sonraki özet odaklanmadı. Aynı hash için ikinci çizimi ve değişmeyen kayıtlarda focus refresh çizimini engelleyen düzeltme eklendi; neden hipotezi CI/bağımsız kabul bekliyor. Önceki test beklentileri aynen korundu, yinelenen hash ve geri gezinme testi eklendi. 21 Chromium senaryosu. TARGETED_ACCEPTANCE_REQUEST.md hazır. ASA-05 açık.
+
+## 1.0 son kabul durumu
+Bağımsız hedefli rapor, 16 Aralık 2026, v0.16 63ac4726d3709dffbaea268fc0a79a6a51a3731c: ASA-08 ve ASA-09 kapandı. Önceki ASA-01/02/03/04/06/07 kapalı, ASA-05 açık. 8/9 kapalı. 56/56 Node, 21/21 Chromium, 10/10 canlı eşleşme; CI 49814163663 ve Pages 49814162248 başarılı. Hassas olmayan kişisel kayıtlar için kabul. Fiziksel cihaz, doğal kota/disk ve Excel doğrulanmadı. 1.0 yalnız sürüm metadata değişiklikleri; yeni CI/Pages sonucu ayrı.

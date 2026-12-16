@@ -58,3 +58,6 @@ ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarı
 
 ## 0.16
 0.15 CI 56/56 Node ve 19/20 Chromium. ASA-08 geçti, ASA-09 Ev Tab testi kırmızı. 0.16 gereksiz yeniden çizimleri engeller; test gevşetilmedi, 21. senaryo eklendi. Hedefli kabul talimatı hazır. Yeni CI bekliyor. DB yapısı değişmedi.
+
+## 1.0 — kararlı sürüm
+Hedefli bağımsız kabul (v0.16): 56/56 Node, 21/21 Chromium, 10/10 canlı dosya, ASA-08/09 kapandı. ASA-05 açık. İş mantığı ve DB şeması aynen korundu; yalnız sürüm etiketleri, cache adı, paket sürümü ve belgeler değişti. [Sürüm notları](RELEASE_NOTES.md). Yeni SHA için CI ve Pages ayrıca doğrulanacak.

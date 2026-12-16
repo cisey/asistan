@@ -1,8 +1,8 @@
-# Asistan
+# Asistan 1.0
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
-Canlı adres (Pages etkinleştirildiğinde): https://cisey.github.io/asistan/
+Canlı adres: https://cisey.github.io/asistan/
 
 Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar arası otomatik eşitleme yoktur. Düzenli JSON yedeği alın.
 
@@ -24,4 +24,4 @@ Aynı cisey.github.io origin'indeki diğer sayfalar tarayıcı depolamasına eri
 Yeni abonelik ödemeleri, abonelik değişmediyse en son ödemeden başlayarak geri alınabilir. Eski ödeme kayıtları otomatik geri alınamaz.
 
 ## Sürüm kabulü
-[Denetim takibi](AUDIT_TRACKER.md) · [Son hedefli kabul talimatı](TARGETED_ACCEPTANCE_REQUEST.md). Hassas evrak için ayrı origin henüz yok; 1.0 kabulü bekleniyor.
+[Denetim takibi](AUDIT_TRACKER.md) · [Son hedefli kabul talimatı](TARGETED_ACCEPTANCE_REQUEST.md). v0.16 bağımsız hedefli kabulü başarılı; 1.0 hassas olmayan kişisel kayıtlar için kararlı sürüm olarak hazırlanmıştır. Hassas evrak için ayrı origin henüz yok. [1.0 sürüm notları](RELEASE_NOTES.md). Yeni yayın CI/Pages sonuçları ayrı değerlendirilir.

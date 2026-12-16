@@ -19,3 +19,6 @@ Aşama 4: eşzamanlı düzenleme koruması, kilometre tutarlılığı ve hızlı
 0.9: PWA ikonları ve kurulum rehberi, tüketim geçmişi, Atlas'a manuel rota bağlantısı eklendi. Otomatik rota aktarımı, gerçek cihaz kurulumu ve bağımsız denetim açık.
 
 0.10: yedek birleştirme, geri yükleme öncesi yedek indirme, depolama özeti ve bağımsız denetim talimatı eklendi. Denetim ve gerçek cihaz PWA kurulumu açık.
+
+## 1.0
+Hassas olmayan kişisel kayıtlar için bağımsız kabul tamamlandı. Sonraki geliştirmeler isteğe bağlı: fiziksel cihaz kabulü, ayrı origin (hassas evrak ihtiyacı olursa), bildirim stratejisi, Atlas ile otomatik mesafe aktarımı. Harici yedek şartı korunur. Yeni özellik eklenmedi.
