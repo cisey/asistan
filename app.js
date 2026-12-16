@@ -1,5 +1,5 @@
-import {types,choices,validate,backupRecords,consumption,today,monthly,carCostTypes,homeCostTypes,latestKm,reminders,meterSummary,tripCost,annualSeries,attachmentTypes,documentMimes,validateAttachment,recordMatches,costBreakdown,reminderStatus,recordsCsv,latestFuelPrice,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity,canUndoPayment} from "./model.js?v=15";
-import * as db from "./db.js?v=15";
+import {types,choices,validate,backupRecords,consumption,today,monthly,carCostTypes,homeCostTypes,latestKm,reminders,meterSummary,tripCost,annualSeries,attachmentTypes,documentMimes,validateAttachment,recordMatches,costBreakdown,reminderStatus,recordsCsv,latestFuelPrice,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity,canUndoPayment,sameRecord} from "./model.js?v=16";
+import * as db from "./db.js?v=16";
 const $=s=>document.querySelector(s),main=$("#main"),dialog=$("#editor"),form=$("#recordForm");
 let rows=[],view="home",editing=null,kind="",vehicleFilter="";
 let showAllReminders=false;
@@ -17,7 +17,7 @@ function add(parent,...children){parent.append(...children);return parent;}
 function btn(label,fn,cls=""){const b=el("button",label,cls);b.type="button";b.onclick=fn;return b;}
 function notice(s){$("#notice").textContent=s;}
 async function refresh(){rows=await db.all();render();}
-function navigate(v){if(!dbReady||backupBusy)return;location.hash=v;view=v;render();}
+function navigate(v){if(!dbReady||backupBusy)return;if(location.hash.slice(1)!==v)location.hash=v;if(view===v)return;view=v;render();}
 function stat(label,value,tone=""){return add(el("div",undefined,"card metric "+tone),el("small",label),el("strong",value,"stat"));}
 function title(t){main.append(el("h1",t));}
 function dates(){const upcoming=reminders(rows);if(!upcoming.length)return;main.append(el("h2","Hatırlatmalar"));const list=el("div",undefined,"stack");for(const entry of upcoming.slice(0,showAllReminders?upcoming.length:8)){const {r,urgent}=entry;const label=r.name||choices.official.find(([id])=>id===r.category)?.[1]||types[r.type].title;const vehicle=rows.find(x=>x.id===r.vehicle);list.append(add(el("div",undefined,"card"),el("strong",label+(vehicle?" · "+vehicle.name:"")),el("p",reminderStatus(entry)+(r.due?" · "+r.due:""),urgent?"danger":"muted"),btn("Düzenle",()=>openForm(r.type,r))));}main.append(list);if(upcoming.length>8)main.append(btn(showAllReminders?"Daha az göster":"Tüm hatırlatmalar ("+upcoming.length+")",()=>{showAllReminders=!showAllReminders;render();}));}
@@ -54,13 +54,14 @@ function openForm(t,r=null){kind=t;editing=r;$("#formTitle").textContent=types[t
 $("#close").onclick=()=>{if(!form.querySelector("[type=submit]").disabled)dialog.close();};dialog.addEventListener("cancel",e=>{if(form.querySelector("[type=submit]").disabled)e.preventDefault();});
 form.onsubmit=async e=>{e.preventDefault();const submit=form.querySelector("[type=submit]");if(submit.disabled)return;submit.disabled=true;try{const r={id:editing?.id||crypto.randomUUID(),type:kind};for(const [k,l,m] of types[kind].fields){const input=form.elements.namedItem(k);if(m==="checkbox")r[k]=input.checked;else if(input.value.trim()!=="")r[k]=m==="number"?Number(input.value):input.value.trim();}const original=editing,recordType=kind;const file=form.elements.namedItem("attachmentFile")?.files?.[0];if(file){if(file.size>1048576)throw Error("Belge en fazla 1 MiB olabilir.");r.attachment=await readAttachment(file);validateAttachment(r.attachment,recordType);}else if(original?.attachment&&!form.elements.namedItem("removeAttachment")?.checked)r.attachment=original.attachment;validate(r,await db.all());await db.put(r,original||undefined);dialog.close();await refresh();notice("Kaydedildi.");}catch(e){notice(e.message);alert(e.message);}finally{submit.disabled=false;}};
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>navigate(b.dataset.view);
-function onHash(){if(!dbReady||backupBusy)return;view=["home","car","house","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"home";render();}
+function onHash(force=false){if(!dbReady||backupBusy)return;const next=["home","car","house","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"home";if(next===view&&force!==true)return;view=next;render();}
 window.addEventListener("hashchange",onHash);
-window.addEventListener("focus",()=>{if(dbReady&&!dialog.open&&!backupBusy)refresh().catch(e=>notice(e.message));});
+window.addEventListener("focus",()=>{if(dbReady&&!dialog.open&&!backupBusy)refreshOnFocus().catch(e=>notice(e.message));});
+async function refreshOnFocus(){const before=rows,fresh=await db.all();if(rows!==before||dialog.open||backupBusy||!dbReady)return;if(!sameRecord(before,fresh)){rows=fresh;render();}}
 const theme=()=>{try{return localStorage.getItem("asistan-theme");}catch{return null;}};
 document.documentElement.dataset.theme=theme()|| (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 $("#theme").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("asistan-theme",next);}catch{}};
-try{rows=await db.all();dbReady=true;onHash();}catch(e){main.replaceChildren(el("h1","Veri deposu açılamadı"),el("p",e.message,"danger"),btn("Sayfayı yeniden aç",()=>location.reload()));}
+try{rows=await db.all();dbReady=true;onHash(true);}catch(e){main.replaceChildren(el("h1","Veri deposu açılamadı"),el("p",e.message,"danger"),btn("Sayfayı yeniden aç",()=>location.reload()));}
 if("serviceWorker" in navigator){
  let registration;const update=$("#update"),state=$("#updateState");
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(registration){state.textContent="Yeni sürüm hazır.";update.textContent="Yenile";update.dataset.ready="yes";}});

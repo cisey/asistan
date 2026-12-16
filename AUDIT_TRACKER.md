@@ -22,3 +22,6 @@ Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranı�
 
 ## İkinci bağımsız denetim ve 0.15
 Denetlenen SHA 6ee2ce4763f43d63aacdb6e52a7c30cd30a891c0: bağımsız raporda 53/53 Node, 18/18 Chromium, üç mutasyon farkı doğrulandı; CI 49811905397 ve Pages 49811902929 başarılı, 10/10 canlı dosya eşleşti. ASA-01/02/03/04/06/07 bağımsız kapandı. ASA-05 açık (ayrı origin yok), hassas evrak için kabul yok. ASA-08 son fiyat: eşit tarih/km için benzersiz pozitif sıra zorunlu, yoksa fiyat boş ve açıklama var. ASA-09 bölüm geçişinde yeniden çizilen seçili düğmeye odak döner. 56 model assertion araç ortamında geçti. 2 yeni hedefli Chromium senaryosu; CI ve hedefli bağımsız kabul bekliyor. Fiziksel mobil, doğal kota/disk, Excel açık.
+
+## 0.16
+0.15 CI 49813743093: Node 56/56, Chromium 19/20. ASA-08 tarayıcı kabulü geçti; ek 7 model vakası ve iki geçici mutasyon (sıralamayı kaldırma ve belirsizlik kontrolünü kaldırma) beklenen farkı gösterdi. ASA-09 Ev Tab testi başarısız: seçili düğmeden sonraki özet odaklanmadı. Aynı hash için ikinci çizimi ve değişmeyen kayıtlarda focus refresh çizimini engelleyen düzeltme eklendi; neden hipotezi CI/bağımsız kabul bekliyor. Önceki test beklentileri aynen korundu, yinelenen hash ve geri gezinme testi eklendi. 21 Chromium senaryosu. TARGETED_ACCEPTANCE_REQUEST.md hazır. ASA-05 açık.
