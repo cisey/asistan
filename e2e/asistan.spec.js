@@ -134,3 +134,13 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
  await page.getByRole("button",{name:"Temayı değiştir"}).click();
  await expect(page.locator("html")).toHaveAttribute("data-theme",/light|dark/);
 });
+
+test("home modules are directly clickable and version is visible",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByText("Sürüm 0.6",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:/Araç Asistanı/}).click();
+ await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
+ await page.getByRole("button",{name:/Ev Asistanı/}).click();
+ await expect(page.getByRole("heading",{name:"Ev Asistanı",exact:true})).toBeVisible();
+});

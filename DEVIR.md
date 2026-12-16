@@ -25,3 +25,6 @@ CI 49784385054: 26 model ve üç Chromium senaryosu başarılı. Yazma/silme/abo
 
 ## Mobil tasarım — kullanıcı geri bildirimi
 Üst menü tek satır, kart ve bölüm aralıkları azaltıldı. Araç mavi, ev yeşil, yedek mor; tüketim mavi, yakıt maliyeti turuncu, aylık gider mor, kilometre yeşil. Tek araçta gereksiz seçim alanı gizlendi; birden fazla araçta seçim korunuyor. Araç kartı eylemleri yatay yerleşimde, kilometre Türkçe biçimde. IndexedDB şeması ve kayıtlar değişmedi. PWA önbelleği v5. 390 px düzen ve iki araç senaryosu CI'a eklendi; sonuç bekleniyor.
+
+## Mobil güncelleme ve ana sayfa
+CI 49788288464 başarılı. Kullanıcı ekranında eski sürüm görünüyordu; cache-first worker eski sayfayı tutabildiğinden v6'da yeni worker tüm varlıkları önbelleğe aldıktan sonra aktive oluyor, dosya URL'leri sürümlendi, sürüm ve manuel güncelleme kontrolü eklendi. Açık kayıt formu otomatik yenilenmez. Ana sayfa modül kartlarının tamamı tıklanabilir, ayrı Aç düğmesi ve tekrar eden açıklama kaldırıldı. Veritabanı adı/şeması değişmedi. Canlı Pages erişimi araçtan doğrulanamadı; yeni CI sonucu açık.
