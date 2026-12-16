@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus} from "../model.js";
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries,validateAttachment,recordMatches,checkStorageSize,costBreakdown,sameRecord,verifyExpected,verifySnapshot,validateMileage,reminderStatus,csvCell,recordsCsv,latestFuelPrice,latestKm} from "../model.js";
 const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
 const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
 test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
@@ -36,3 +36,8 @@ test("restore snapshot detects change",()=>{assert.throws(()=>verifySnapshot([{i
 test("mileage rejects inconsistent past and future readings",()=>{const a={id:"a",vehicle:"v",date:"2026-01-01",odometer:100};const b={id:"b",vehicle:"v",date:"2026-03-01",odometer:300};const r={id:"c",vehicle:"v",date:"2026-02-01",odometer:200};validateMileage(r,[a,b]);assert.throws(()=>validateMileage({...r,odometer:99},[a,b]));assert.throws(()=>validateMileage({...r,odometer:301},[a,b]));});
 test("same day mileage does not assume ordering",()=>validateMileage({id:"a",vehicle:"v",date:"2026-01-01",odometer:100},[{id:"b",vehicle:"v",date:"2026-01-01",odometer:110}]));
 test("due mileage status",()=>assert.equal(reminderStatus({days:null,km:0}),"Bakım kilometresi geldi"));
+
+test("CSV quoting, Turkish decimals and spreadsheet formula defense",()=>{assert.equal(csvCell(12.5),'"12,5"');assert.equal(csvCell('a;"b"'),'"a;""b"""');assert.equal(csvCell("=1+1"),'"\'=1+1"');assert.equal(csvCell("  @SUM(1)"),'"\'  @SUM(1)"');});
+test("CSV retains vehicle name and omits attachment payload",()=>{const csv=recordsCsv([{id:"f",type:"fuel",vehicle:"v",amount:123.4,liters:5,attachment:{name:"a.pdf",data:"SECRET"}}],[{id:"v",type:"vehicle",name:"Honda City"}]);assert.equal(csv.startsWith("\uFEFF"),true);assert.equal(csv.includes('"Honda City"'),true);assert.equal(csv.includes('"123,4"'),true);assert.equal(csv.includes("SECRET"),false);});
+test("latest fuel price isolated per vehicle",()=>{assert.equal(latestFuelPrice([fuel("a",100,20,true,1000),{...fuel("b",200,10,true,200),vehicle:"x"}],"v"),50);assert.equal(latestFuelPrice([],"v"),null);});
+test("independent mileage record updates vehicle mileage",()=>{const r={id:"m",type:"mileage",vehicle:"v",date:"2026-12-16",odometer:350};validate(r,[v]);assert.equal(latestKm([v,r],"v"),350);});

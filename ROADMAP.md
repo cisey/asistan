@@ -13,3 +13,5 @@ Aşama 3/4'ün ilk kayıt ve hesaplama özellikleri eklendi; gerçek cihaz kabul
 Aşama 3: temel belge eki, filtreleme ve ana sayfa özetleri eklendi. Cihaz kabulü, çoklu belge, gelişmiş raporlar ve Atlas bağlantısı açık.
 
 Aşama 4: eşzamanlı düzenleme koruması, kilometre tutarlılığı ve hızlı durum işlemleri eklendi. Bir sonraki: Pages alt yolu ve kurulum deneyimi, dışa aktarım/rapor, bağımsız denetim.
+
+0.8: CSV dışa aktarımı ve bağımsız kilometre kaydı eklendi. Türkiye Atlası bağlantısı, kurulum iyileştirmesi ve bağımsız denetim açık.

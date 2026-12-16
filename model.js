@@ -1,6 +1,7 @@
 export const choices={official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
 export const types={
 vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1]]},
+mileage:{title:"Kilometre kayıtları",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["name","Not","text"]]},
 fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["name","İstasyon","text"]]},
 service:{title:"Araç bakımı",fields:[["vehicle","Araç","vehicle",1],["name","İşlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"],["dueKm","Sonraki bakım kilometresi","number"]]},
 carExpense:{title:"Araç gideri",fields:[["vehicle","Araç","vehicle",1],["name","Gider adı","text",1],["date","Tarih","date",1],["amount","Tutar (TL)","number",1],["due","Yenileme / son tarih","date"]]},
@@ -131,4 +132,20 @@ export function reminderStatus(entry){
  if(entry.days!==null)parts.push(entry.days===0?"Bugün":entry.days<0?(-entry.days)+" gün gecikti":entry.days+" gün kaldı");
  if(entry.km!==null)parts.push(entry.km===0?"Bakım kilometresi geldi":entry.km<0?(-entry.km)+" km geçti":entry.km+" km kaldı");
  return parts.join(" · ");
+}
+
+export function csvCell(value){
+ let s=value===undefined||value===null?"":typeof value==="number"?String(value).replace(".",","):String(value);
+ if(typeof value==="string"&&/^[\s\uFEFF]*[=+\-@\t\r\n]/u.test(s))s="'"+s;
+ return '"'+s.replaceAll('"','""')+'"';
+}
+export function recordsCsv(records,all=records){
+ const header=["Kayıt türü","Ad","Araç","Tarih","Tutar (TL)","Kilometre","Litre","Son tarih","Sonraki bakım km","Kategori","Durum","Tam depo","Ödeme sıklığı","Ödenen vade","Sayaç değeri","Not","Belge adı","Kayıt kimliği"];
+ const vehicleNames=new Map(all.filter(r=>r.type==="vehicle").map(r=>[r.id,r.name]));
+ const rows=records.map(r=>{const categoryKind=types[r.type]?.fields.find(([k])=>k==="category")?.[2];return [types[r.type]?.title||r.type,r.name,vehicleNames.get(r.vehicle)||"",r.date,r.amount,r.odometer,r.liters,r.due,r.dueKm,choices[categoryKind]?.find(([id])=>id===r.category)?.[1],typeof r.paid==="boolean"?(r.paid?"Evet":"Hayır"):"",typeof r.full==="boolean"?(r.full?"Evet":"Hayır"):"",choices.cycle.find(([id])=>id===r.cycle)?.[1],r.period,r.reading,r.detail,r.attachment?.name,r.id];});
+ return "\uFEFF"+[header,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n")+"\r\n";
+}
+export function latestFuelPrice(records,vehicle){
+ const r=records.filter(x=>x.type==="fuel"&&x.vehicle===vehicle&&x.liters>0).sort((a,b)=>b.date.localeCompare(a.date)||b.odometer-a.odometer)[0];
+ return r?r.amount/r.liters:null;
 }

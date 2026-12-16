@@ -31,3 +31,6 @@ CI 49788288464 başarılı. Kullanıcı ekranında eski sürüm görünüyordu; 
 
 ## Sürüm 0.7 — kayıt odaklı mobil görünüm
 Önceki CI 49792851374 başarılı. Kullanıcının telefon görüntüsü kompakt renkli tasarımın ulaştığını gösterdi. Araç ve ev modüllerinde hızlı ekleme düğmeleri, kayıt ve rapor görünümleri ayrıldı. Varsayılan kayıt ekranı; raporlar ve yol hesabı ayrı düğmeden açılır. 320 px hızlı ekleme ve rapor erişimi senaryosu eklendi. IndexedDB adı/şeması değişmedi. Yeni CI sonucu henüz doğrulanmadı.
+
+## Sürüm 0.8
+CI 49793660668 başarılı. Excel uyumlu UTF-8 BOM / noktalı virgüllü CSV (formül enjeksiyonuna karşı metin hücreleri korunur); tüm kayıtlar, filtreli kayıtlar ve yıllık giderler dışa aktarılabilir. CSV belge içeriği taşımaz, JSON tam yedek olarak kalır. Bağımsız km kaydı, son yakıt fiyatı ile hesaplayıcı ön doldurma, liste başına 20 kayıt ve daha fazla göster eklendi. 37 model assertion başarılı; yeni tarayıcı senaryosu ve CI sonucu açık. DB şeması korunur.

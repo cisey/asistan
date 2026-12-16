@@ -1,4 +1,4 @@
-import {validate,paySubscription,checkStorageSize,verifyExpected,verifySnapshot,validateMileage,backupRecords} from "./model.js?v=7";
+import {validate,paySubscription,checkStorageSize,verifyExpected,verifySnapshot,validateMileage,backupRecords} from "./model.js?v=8";
 const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("cisey-asistan-v1",1);req.onupgradeneeded=()=>req.result.createObjectStore("records",{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("Diğer sekmeyi kapatın."));});
 export async function all(){const db=await dbPromise;return new Promise((resolve,reject)=>{const q=db.transaction("records").objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 async function atomic(fn){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite"),s=tx.objectStore("records");let error;tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error||tx.error||Error("İşlem iptal edildi."));const q=s.getAll();q.onsuccess=()=>{try{fn(s,q.result);}catch(e){error=e;tx.abort();}};});}

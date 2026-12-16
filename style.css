@@ -76,3 +76,5 @@ dialog .heading{margin:0}
 .module-tabs button{min-height:40px;padding:5px 4px;font-size:13px;border-color:transparent;background:transparent}
 .module-tabs button[aria-pressed=true]{color:var(--module,var(--accent));background:var(--module-bg,var(--active));border-color:var(--module,var(--accent));font-weight:700}
 @media(max-width:350px){.quick-action{font-size:11px}.module-tabs button{font-size:12px}}
+
+.mileage-action{width:100%;min-height:40px;color:var(--green);border-color:var(--line);font-size:13px}.filter button{font-size:12px}

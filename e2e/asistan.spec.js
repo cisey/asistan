@@ -137,7 +137,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.7",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.8",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -168,4 +168,14 @@ test("quick entry and separate reports remain accessible on compact screens",asy
  await dialog.getByRole("button",{name:"Kapat"}).click();
  await page.getByRole("button",{name:"Rapor ve tüketim",exact:true}).click();
  await expect(page.getByText("Yıllık gider raporu",{exact:true})).toBeVisible();
+});
+
+test("manual mileage and CSV export keep records available",async({page})=>{
+ await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
+ const dialog=page.locator("dialog");await dialog.getByLabel("Araç adı").fill("Test otomobil");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await page.getByRole("button",{name:"Kilometre güncelle",exact:true}).click();await dialog.getByLabel("Kilometre",{exact:true}).fill("500");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await expect(page.locator(".metric.tone-green .stat")).toHaveText("500 km");
+ await page.getByRole("button",{name:"Yedek",exact:true}).click();
+ const pending=page.waitForEvent("download");await page.getByRole("button",{name:"Tüm kayıtları CSV indir",exact:true}).click();const file=await pending;expect(file.suggestedFilename()).toMatch(/\.csv$/);
+ await page.reload();await page.getByRole("button",{name:"Araç",exact:true}).click();await expect(page.locator(".metric.tone-green .stat")).toHaveText("500 km");
 });
