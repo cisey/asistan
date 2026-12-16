@@ -109,3 +109,28 @@ test("stale edits and deletion cannot silently overwrite another tab",async({pag
  await expect(card.getByText(/100 ₺/)).toBeVisible();
  await expect(card.getByRole("button",{name:"Ödenmedi işaretle",exact:true})).toBeVisible();
 });
+
+test("compact mobile vehicle screen has distinct accents and no redundant selector",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/#car");
+ await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
+ const dialog=page.locator("dialog");
+ await dialog.getByLabel("Araç adı").fill("Honda City");
+ await dialog.getByLabel("Başlangıç kilometresi").fill("72944");
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await expect(page.getByText("72.944 km",{exact:true})).toBeVisible();
+ await expect(page.getByLabel("Seçili araç")).toHaveCount(0);
+ await expect(page.locator(".metric.tone-blue")).toBeVisible();
+ await expect(page.locator(".metric.tone-orange")).toBeVisible();
+ const dimensions=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,bottom:document.querySelector(".tone-green").getBoundingClientRect().bottom,nav:document.querySelector("nav").getBoundingClientRect().height}));
+ expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport);
+ expect(dimensions.nav).toBeLessThanOrEqual(60);
+ expect(dimensions.bottom).toBeLessThan(450);
+ await page.getByRole("button",{name:"+ Ekle",exact:true}).first().click();
+ await dialog.getByLabel("Araç adı").fill("İkinci araç");
+ await dialog.getByLabel("Başlangıç kilometresi").fill("10");
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await expect(page.getByLabel("Seçili araç")).toBeVisible();
+ await page.getByRole("button",{name:"Temayı değiştir"}).click();
+ await expect(page.locator("html")).toHaveAttribute("data-theme",/light|dark/);
+});

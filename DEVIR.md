@@ -22,3 +22,6 @@ CI bulgusu: 49783920516 çalışmasında model testi başarılı; tarayıcı iş
 
 ## Aşama 4
 CI 49784385054: 26 model ve üç Chromium senaryosu başarılı. Yazma/silme/abonelik/geri yükleme işlemleri aynı IndexedDB transaction içinde güncel kaydı beklenen sürümle karşılaştırır; eski sekme sessizce üstüne yazamaz. Geri yükleme onay sonrası değişen veri setini reddeder. Yeni kilometre girişlerinde tarih sırasına göre tutarlılık kontrolü (aynı gün için sıra varsayılmaz). Fatura ve alışveriş için hızlı durum değişimi, tüm hatırlatmaları açma, doğrudan düzenleme, araç km ön doldurma. 33 model assertion geçti; ek eşzamanlı sekme Chromium senaryosu yazıldı, CI sonucu açık. Eski yedeklerde kilometre geçmişi değiştirilmez. Gerçek cihaz ve canlı Pages doğrulaması bekliyor.
+
+## Mobil tasarım — kullanıcı geri bildirimi
+Üst menü tek satır, kart ve bölüm aralıkları azaltıldı. Araç mavi, ev yeşil, yedek mor; tüketim mavi, yakıt maliyeti turuncu, aylık gider mor, kilometre yeşil. Tek araçta gereksiz seçim alanı gizlendi; birden fazla araçta seçim korunuyor. Araç kartı eylemleri yatay yerleşimde, kilometre Türkçe biçimde. IndexedDB şeması ve kayıtlar değişmedi. PWA önbelleği v5. 390 px düzen ve iki araç senaryosu CI'a eklendi; sonuç bekleniyor.
