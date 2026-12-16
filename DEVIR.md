@@ -17,3 +17,5 @@ Tarayıcı kabul testleri CI'a eklendi: 390 px Chromium, araç/yakıt kayıtlar�
 
 ## Aşama 3
 Ana sayfa araç/ev aylık gideri ve yaklaşan işlem sayısı, tür/ay/metin filtreleri, yıl karşılaştırması, aylık gider dağılımı eklendi. Fatura ve garanti belgeleri için kayıt başına bir PNG/JPEG/WebP/PDF eki (1 MiB) ve JSON yedek uyumu eklendi; belgeler yalnız indirilir, önizleme yok. Toplam seri hale getirilmiş kayıt boyutu 5 milyon karakterle sınırlıdır. Dosya başlığı kontrolü zararlı içerik taraması değildir. PWA önbelleği v3; sürüm tutarlılığı için kabuk önbellek öncelikli, güncelleme için tüm uygulama sekmelerinin kapanması gerekebilir. Eski 19 testin CI sonucu başarılı (49783814905); yeni 26 model assertion kontrolü araç ortamında geçti. Chromium CI ve Pages canlı görüntüleme henüz doğrulanmadı.
+
+CI bulgusu: 49783920516 çalışmasında model testi başarılı; tarayıcı işi Playwright 1.56.1'in ubuntu-26.04 desteği olmadığından kurulumda durdu (testler çalışmadı). Runner ubuntu-24.04 olarak sabitlendi, hiçbir test kaldırılmadı. Belge ve filtre tarayıcı senaryosu eklendi. Yeni CI sonucu açık.

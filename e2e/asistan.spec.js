@@ -62,3 +62,25 @@ test("subscription payment is persisted and next due is clamped",async({page})=>
  await page.reload();
  await expect(page.getByText(/Ödenen vade: 2027-01-31/)).toBeVisible();
 });
+
+test("document attachment survives reload, download and filters",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Ev",exact:true}).click();
+ await page.getByRole("heading",{name:"Fatura",exact:true}).locator("..").getByRole("button").click();
+ const dialog=page.locator("dialog");
+ await dialog.getByLabel("Fatura türü").fill("Elektrik");
+ await dialog.getByLabel("Fatura tarihi").fill("2026-12-16");
+ await dialog.getByLabel("Tutar (TL)").fill("450");
+ await dialog.locator('input[name=attachmentFile]').setInputFiles({name:"fatura.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-1.4\n")});
+ await dialog.getByRole("button",{name:"Kaydet"}).click();
+ await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole("button",{name:"Belge indir"})).toBeVisible();
+ const pending=page.waitForEvent("download");
+ await page.getByRole("button",{name:"Belge indir"}).click();
+ expect((await pending).suggestedFilename()).toBe("fatura.pdf");
+ await page.getByLabel("Ara",{exact:true}).fill("su");
+ await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Filtreleri temizle"}).click();
+ await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toBeVisible();
+});

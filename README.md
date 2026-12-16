@@ -8,3 +8,12 @@ Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar ara
 
 - [Geliştirme durumu ve devir notları](DEVIR.md)
 - [Yol haritası](ROADMAP.md)
+
+## Kullanım
+Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme. Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklayın. Belgeler kayıt başına 1 MiB, toplam veri 5 milyon JSON karakteri ile sınırlıdır.
+
+## Test
+`npm test` model testlerini çalıştırır. Tarayıcı kabul testleri GitHub Actions üzerinde Chromium ile yürütülür.
+
+## Lisans
+[MIT](LICENSE). Bu sürümde dış projelerden kaynak kod alınmamıştır.
