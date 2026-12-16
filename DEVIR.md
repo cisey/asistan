@@ -34,3 +34,6 @@ CI 49788288464 başarılı. Kullanıcı ekranında eski sürüm görünüyordu; 
 
 ## Sürüm 0.8
 CI 49793660668 başarılı. Excel uyumlu UTF-8 BOM / noktalı virgüllü CSV (formül enjeksiyonuna karşı metin hücreleri korunur); tüm kayıtlar, filtreli kayıtlar ve yıllık giderler dışa aktarılabilir. CSV belge içeriği taşımaz, JSON tam yedek olarak kalır. Bağımsız km kaydı, son yakıt fiyatı ile hesaplayıcı ön doldurma, liste başına 20 kayıt ve daha fazla göster eklendi. 37 model assertion başarılı; yeni tarayıcı senaryosu ve CI sonucu açık. DB şeması korunur.
+
+## Sürüm 0.9
+CI 49795753981 başarılı. 192/512 PNG kurulum ikonları, Apple touch icon, desteklenen tarayıcıda kurulum isteği ve manuel kurulum açıklaması, son 12 tamamlanmış depo aralığının tüketim grafiği eklendi. Atlas bağlantısı rota planlayıcıya yönlendirir; mesafe elle girilir, diğer depolar değiştirilmedi, otomatik veri aktarımı yoktur. 39 model assertion başarılı; 2 ek tarayıcı senaryosu CI'a eklendi. PWA gerçek cihaz kurulum testi ve bağımsız denetim bekliyor.

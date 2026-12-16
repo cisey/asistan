@@ -40,14 +40,22 @@ export function backupRecords(raw){
  checkStorageSize(raw.records);
  return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)).map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
 }
-export function consumption(records,vehicle){
+export function fuelIntervals(records,vehicle){
  const rows=records.filter(r=>r.type==="fuel"&&r.vehicle===vehicle).sort((a,b)=>a.odometer-b.odometer||a.date.localeCompare(b.date));
- let base=null,liters=0,cost=0,km=0,total=0,totalCost=0;
+ let base=null,liters=0,cost=0;const intervals=[];
  for(const r of rows){
- if(base!==null){liters+=r.liters;cost+=r.amount;}
- if(r.full){if(base!==null&&r.odometer===base)continue;if(base!==null&&r.odometer>base){km+=r.odometer-base;total+=liters;totalCost+=cost;}base=r.odometer;liters=0;cost=0;}
+  if(base){liters+=r.liters;cost+=r.amount;}
+  if(r.full){
+   if(base&&r.odometer===base.odometer)continue;
+   if(base&&r.odometer>base.odometer){const km=r.odometer-base.odometer;intervals.push({from:base.date,to:r.date,km,liters,cost,per100:liters*100/km,costPerKm:cost/km});}
+   base=r;liters=0;cost=0;
+  }
  }
- return km?{km,liters:total,per100:total*100/km,costPerKm:totalCost/km}:null;
+ return intervals;
+}
+export function consumption(records,vehicle){
+ const result=fuelIntervals(records,vehicle).reduce((s,r)=>({km:s.km+r.km,liters:s.liters+r.liters,cost:s.cost+r.cost}),{km:0,liters:0,cost:0});
+ return result.km?{km:result.km,liters:result.liters,per100:result.liters*100/result.km,costPerKm:result.cost/result.km}:null;
 }
 export const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 export function monthly(records,keys,month){return records.filter(r=>keys.includes(r.type)&&r.date?.startsWith(month)).reduce((s,r)=>s+(r.amount||0),0);}

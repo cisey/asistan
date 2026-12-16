@@ -15,3 +15,5 @@ Aşama 3: temel belge eki, filtreleme ve ana sayfa özetleri eklendi. Cihaz kabu
 Aşama 4: eşzamanlı düzenleme koruması, kilometre tutarlılığı ve hızlı durum işlemleri eklendi. Bir sonraki: Pages alt yolu ve kurulum deneyimi, dışa aktarım/rapor, bağımsız denetim.
 
 0.8: CSV dışa aktarımı ve bağımsız kilometre kaydı eklendi. Türkiye Atlası bağlantısı, kurulum iyileştirmesi ve bağımsız denetim açık.
+
+0.9: PWA ikonları ve kurulum rehberi, tüketim geçmişi, Atlas'a manuel rota bağlantısı eklendi. Otomatik rota aktarımı, gerçek cihaz kurulumu ve bağımsız denetim açık.

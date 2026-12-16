@@ -137,7 +137,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.8",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.9",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -178,4 +178,15 @@ test("manual mileage and CSV export keep records available",async({page})=>{
  await page.getByRole("button",{name:"Yedek",exact:true}).click();
  const pending=page.waitForEvent("download");await page.getByRole("button",{name:"Tüm kayıtları CSV indir",exact:true}).click();const file=await pending;expect(file.suggestedFilename()).toMatch(/\.csv$/);
  await page.reload();await page.getByRole("button",{name:"Araç",exact:true}).click();await expect(page.locator(".metric.tone-green .stat")).toHaveText("500 km");
+});
+
+test("install assets and guidance available",async({page,request})=>{
+ await page.goto("/#settings");await expect(page.getByRole("heading",{name:"Ana ekrana kur"})).toBeVisible();
+ const manifest=await (await request.get("/manifest.webmanifest")).json();
+ for(const size of [192,512]){const icon=manifest.icons.find(x=>x.sizes===size+"x"+size);expect(icon).toBeTruthy();const result=await request.get("/"+icon.src.replace("./",""));expect(result.ok()).toBeTruthy();const png=await result.body();expect(png.readUInt32BE(16)).toBe(size);expect(png.readUInt32BE(20)).toBe(size);}
+});
+test("fuel report and Atlas route link available",async({page})=>{
+ await page.goto("/#car");await page.getByRole("button",{name:"+ Ekle",exact:true}).click();const dialog=page.locator("dialog");await dialog.getByLabel("Araç adı").fill("Test");await dialog.getByLabel("Başlangıç kilometresi").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ for(const [km,liters] of [[100,40],[600,35]]){await page.getByRole("button",{name:"+ Yakıt ekle",exact:true}).click();await dialog.getByLabel("Kilometre",{exact:true}).fill(String(km));await dialog.getByLabel("Litre",{exact:true}).fill(String(liters));await dialog.getByLabel("Toplam tutar (TL)").fill(String(liters*50));await dialog.getByLabel("Depo tamamen doldu").check();await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(dialog).not.toBeVisible();}
+ await page.getByRole("button",{name:"Rapor ve hesaplayıcı",exact:true}).click();await page.getByText("Yakıt tüketim geçmişi",{exact:true}).click();await expect(page.locator(".fuel-interval")).toContainText("7 L/100 km");await page.getByText("Yolculuk maliyeti hesapla",{exact:true}).click();await expect(page.getByRole("link",{name:"Türkiye Atlası ile rota planla"})).toHaveAttribute("href","https://cisey.github.io/turkiye-atlasi/");
 });

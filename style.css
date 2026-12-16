@@ -78,3 +78,5 @@ dialog .heading{margin:0}
 @media(max-width:350px){.quick-action{font-size:11px}.module-tabs button{font-size:12px}}
 
 .mileage-action{width:100%;min-height:40px;color:var(--green);border-color:var(--line);font-size:13px}.filter button{font-size:12px}
+
+.install-card{margin:8px 0}.install-card p{font-size:13px;color:var(--muted)}.atlas-link{display:block;font-weight:650;margin:5px 0}.fuel-interval{display:grid;gap:3px;margin:9px 0}.fuel-interval small{font-size:12px}.fuel-bar{background:var(--blue)}
