@@ -33,13 +33,14 @@ export function validate(r,all=[]){
  if(r.type==="service"&&r.dueKm!==undefined&&r.dueKm<r.odometer)throw Error("Sonraki bakım kilometresi mevcut kilometreden küçük olamaz.");
  if(r.date&&r.due&&r.due<r.date&&["service","official","homeService","item"].includes(r.type))throw Error("Sonraki tarih işlem tarihinden önce olamaz.");
  if(r.attachment!==undefined)validateAttachment(r.attachment,r.type);
+ if(r.undo!==undefined)validatePaymentUndo(r);
  return r;
 }
 export function backupRecords(raw){
  if(!raw||raw.version!==1||!Array.isArray(raw.records)||raw.records.length>50000)throw Error("Yedek biçimi desteklenmiyor.");
  checkStorageSize(raw.records);
  const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
- return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)&&r[k]!==null&&r[k]!=="").map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[])]));
+ return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)&&r[k]!==null&&r[k]!=="").map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[]),...(r.undo?[["undo",subscriptionSnapshot(r.undo)]]:[])]));
 }
 export function mileageConflicts(records){
  const groups=new Map(),bad=new Set();
@@ -83,7 +84,7 @@ export function paySubscription(s,date){
  if(s.type!=="subscription"||!validDate(date))throw Error("Geçersiz ödeme.");
  validate(s);
  const anchor=s.anchor??Number(s.due.slice(8));
- const payment={id:"payment:"+s.id+":"+s.due,type:"payment",name:s.name,date,amount:s.amount,period:s.due};
+ const payment={id:"payment:"+s.id+":"+s.due,type:"payment",name:s.name,date,amount:s.amount,period:s.due,undo:subscriptionSnapshot(s)};
  return {payment,next:{...s,anchor,due:nextDue(s.due,s.cycle,anchor)}};
 }
 export function latestKm(records,id){return records.reduce((max,r)=>r.id===id||r.vehicle===id?Math.max(max,r.odometer||0):max,0);}
@@ -180,3 +181,22 @@ export function backupSummary(records){
  let bytes=0;for(const char of JSON.stringify({version:1,records})){const cp=char.codePointAt(0);bytes+=cp<=127?1:cp<=2047?2:cp<=65535?3:4;}
  return {count:records.length,vehicles:records.filter(r=>r.type==="vehicle").length,documents:records.filter(r=>r.attachment).length,bytes};
 }
+
+function subscriptionSnapshot(s){return Object.fromEntries([["id",s.id],["type",s.type],...types.subscription.fields.filter(([k])=>s[k]!==undefined&&s[k]!==null&&s[k]!=="").map(([k])=>[k,s[k]])]);}
+export function validatePaymentUndo(p){
+ const s=p.undo;
+ if(p.type!=="payment"||!s||typeof s!=="object"||s.type!=="subscription"||!sameRecord(s,subscriptionSnapshot(s)))throw Error("Ödeme geri alma bilgisi geçersiz.");
+ validate(s);
+ if(p.id!=="payment:"+s.id+":"+s.due||p.name!==s.name||p.period!==s.due||p.amount!==s.amount)throw Error("Ödeme geri alma bilgisi kayıtla uyuşmuyor.");
+}
+export function undoPaymentPlan(p,records){
+ if(!p?.undo)throw Error("Bu eski ödeme için geri alma bilgisi yok.");
+ validate(p,records);
+ verifyExpected(records.find(x=>x.id===p.id),p);
+ const {next}=paySubscription(p.undo,p.date);
+ const current=records.find(x=>x.id===p.undo.id);
+ if(!sameRecord(current,next))throw Error("Abonelik değişmiş veya sonraki ödeme yapılmış. Otomatik geri alınamaz.");
+ if(records.some(x=>x.type==="payment"&&x.id!==p.id&&x.undo?.id===p.undo.id&&x.period>=p.period))throw Error("Sonraki ödeme kaydı var.");
+ return {subscription:subscriptionSnapshot(p.undo),paymentId:p.id};
+}
+export function canUndoPayment(p,records){try{undoPaymentPlan(p,records);return true;}catch{return false;}}

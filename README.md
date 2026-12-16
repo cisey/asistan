@@ -20,3 +20,5 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme. Uygulama
 
 ## Gizlilik ve kurtarma
 Aynı cisey.github.io origin'indeki diğer sayfalar tarayıcı depolamasına erişebilir; /asistan/ güvenlik sınırı değildir. Hassas belge saklamayın. Ayrı origin önerilir. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).
+
+Yeni abonelik ödemeleri, abonelik değişmediyse en son ödemeden başlayarak geri alınabilir. Eski ödeme kayıtları otomatik geri alınamaz.

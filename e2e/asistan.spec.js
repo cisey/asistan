@@ -138,7 +138,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 0.13",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 0.14",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -194,7 +194,7 @@ test("fuel report and Atlas route link available",async({page})=>{
 
 test("merge backup adds records without replacing conflicting data",async({page})=>{
  await page.goto("/#house");await page.getByRole("button",{name:"+ Fatura ekle",exact:true}).click();const dialog=page.locator("#editor");await dialog.getByLabel("Fatura türü").fill("Su");await dialog.getByLabel("Tutar (TL)").fill("100");await dialog.getByRole("button",{name:"Kaydet"}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();
- const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=13");return db.all();});
+ const rows=await page.evaluate(async()=>{const db=await import("/db.js?v=14");return db.all();});
  await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("merge");
  const incoming={version:1,records:[{...rows[0],amount:999},{id:"new-item",type:"shopping",name:"Süt"}]};
  page.once("dialog",d=>d.accept());await page.getByLabel('Yedekten geri yükle',{exact:true}).setInputFiles({name:"merge.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(incoming))});
@@ -208,7 +208,7 @@ test("empty replacement has second confirmation and durable local recovery with 
  const empty={name:"empty.json",mimeType:"application/json",buffer:Buffer.from('{"version":1,"records":[]}')};const input=page.getByLabel("Yedekten geri yükle",{exact:true});
  page.once("dialog",d=>d.accept());await input.setInputFiles(empty);const second=page.getByRole("dialog",{name:"Boş yedek uyarısı"});await expect(second).toBeVisible();await second.getByRole("button",{name:"Vazgeç",exact:true}).click();await expect(second).not.toBeVisible();await expect(input).toBeEnabled();
  await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true})).toBeVisible();await page.getByRole("button",{name:"Yedek",exact:true}).click();await page.getByLabel("Geri yükleme yöntemi").selectOption("replace");
- const accept=d=>d.accept();page.on("dialog",accept);await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(empty);await expect(second).toBeVisible();await second.getByRole("button",{name:"Tüm kayıtları kaldır",exact:true}).click();await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");await expect.poll(()=>page.evaluate(async()=>{const db=await import("/db.js?v=13");return (await db.all()).length;})).toBe(0);await page.reload();await page.getByRole("button",{name:"Önceki veri kümesini geri al"}).click();await expect(page.locator("#notice")).toContainText("Önceki veri kümesi geri getirildi");page.off("dialog",accept);await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await context.close();
+ const accept=d=>d.accept();page.on("dialog",accept);await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(empty);await expect(second).toBeVisible();await second.getByRole("button",{name:"Tüm kayıtları kaldır",exact:true}).click();await expect(page.locator("#notice")).toContainText("Yedek geri yüklendi");await expect.poll(()=>page.evaluate(async()=>{const db=await import("/db.js?v=14");return (await db.all()).length;})).toBe(0);await page.reload();await page.getByRole("button",{name:"Önceki veri kümesini geri al"}).click();await expect(page.locator("#notice")).toContainText("Önceki veri kümesi geri getirildi");page.off("dialog",accept);await page.getByRole("button",{name:"Ev",exact:true}).click();await expect(page.getByRole("heading",{name:"Su",exact:true}).locator("..")).toContainText("100 ₺");await context.close();
 });
 test("record dialog accessible name and keyboard focus return",async({page})=>{await page.goto("/#house");const button=page.getByRole("button",{name:"+ Fatura ekle",exact:true});await button.focus();await page.keyboard.press("Enter");await expect(page.getByRole("dialog",{name:"Fatura ekle"})).toBeVisible();await page.keyboard.press("Escape");await expect(button).toBeFocused();});
 
@@ -265,4 +265,18 @@ test("merge exposes contradictory chronology and retains both fuel records",asyn
  await expect(page.locator(".metric.tone-blue .stat")).toHaveText("—");
  await expect(page.getByRole("heading",{name:"Sonraki tarih",exact:true})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Önceki tarih",exact:true})).toBeVisible();
+});
+
+test("undo latest subscription payment restores due atomically and older payment cannot be undone",async({page})=>{
+ await page.goto("/#house");await page.getByRole("button",{name:"+ Abonelik ekle",exact:true}).click();
+ const dialog=page.locator("#editor");await dialog.getByLabel("Abonelik adı").fill("İnternet");await dialog.getByLabel("Ödeme tutarı (TL)").fill("500");await dialog.getByLabel("Sonraki ödeme tarihi").fill("2027-01-31");await dialog.getByRole("button",{name:"Kaydet"}).click();
+ const accept=d=>d.accept();page.on("dialog",accept);
+ await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-02-28/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-03-31/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Ödemeyi geri al",exact:true})).toHaveCount(1);
+ await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-02-28/)).toBeVisible();
+ await expect(page.getByText(/Ödenen vade: 2027-02-28/)).toHaveCount(0);
+ await page.reload();await expect(page.getByText(/Ödenen vade: 2027-01-31/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-01-31/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Ödemeyi geri al",exact:true})).toHaveCount(0);page.off("dialog",accept);
 });

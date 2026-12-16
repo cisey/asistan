@@ -49,3 +49,6 @@ ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarı
 
 ## 0.13
 0.12 CI 14/15 browser; tek sorun eski editör seçicisi. Yeni ikinci onay ve v1→v2 migration geçti. Seçici düzeltildi, iki yakıt regresyon senaryosu eklendi. Başlangıç DB hatasında boş uygulama gösterilmez. Yeni CI bekliyor.
+
+## 0.14
+0.13 CI başarılı. Güvenli son abonelik ödemesi geri alma, yedek metadata doğrulama ve model/tarayıcı testleri eklendi. 53 model kontrolü araç ortamında geçti. Origin yalıtımı açık; hassas veri için kullanılmamalı. İkinci bağımsız denetim bekliyor.

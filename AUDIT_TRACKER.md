@@ -16,3 +16,6 @@ Fiziksel cihaz kurulumu, disk doluluğu ve doğal kota/temizlik, Excel davranı�
 
 ## 0.13 ara doğrulama
 0.12 CI 49810570643: 49 model geçti, Chromium 14/15. ASA-01 boş paket iptal/silme/kurtarma ve v1→v2 yükseltme testleri geçti. Tek başarısızlık eski yakıt testinin iki dialog eşlemesi. Editör seçicisi #editor ile sınırlandı, bütün beklentiler korundu. ASA-02/03 için iki kullanıcı arayüzü regresyonu eklendi. Başlangıçta DB açılamazsa boş verilerle gezinme engellendi. Yeni CI ve bağımsız doğrulama bekliyor.
+
+## 0.14
+0.13 CI 49811388266 başarılı (49 model, 17 Chromium). ASA-06: yeni ödemelerde önceki abonelik bilgisi kaydedilir, son ödeme ve değiştirilmemiş abonelik için tek IndexedDB transaction ile geri alma; eski ödemelere tahmini geri alma yok. İlişkili ödeme düzenleme kapatıldı; geçmişten silme ayrı ve vade geri alınmaz. ASA-05: ayrı origin sağlanmadı; hassas belge saklama uyarısı sürüyor. 53 model kontrolü geçti; yeni CI ve bağımsız denetim bekliyor.
