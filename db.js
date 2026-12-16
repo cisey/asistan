@@ -1,6 +1,7 @@
+import {validate} from "./model.js";
 const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("cisey-asistan-v1",1);req.onupgradeneeded=()=>req.result.createObjectStore("records",{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("Diğer sekmeyi kapatın."));});
 export async function all(){const db=await dbPromise;return new Promise((resolve,reject)=>{const q=db.transaction("records").objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 async function write(fn){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite");tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error("Kayıt iptal edildi."));try{fn(tx.objectStore("records"));}catch(e){tx.abort();reject(e);}});}
-export const put=r=>write(s=>s.put(r));
+export async function put(r){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite"),s=tx.objectStore("records");let error;tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error||tx.error||Error("Kayıt iptal edildi."));const q=s.getAll();q.onsuccess=()=>{try{validate(r,q.result);s.put(r);}catch(e){error=e;tx.abort();}};});}
 export async function remove(r){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite"),s=tx.objectStore("records");tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error("Silinemedi."));const q=s.getAll();q.onsuccess=()=>{if(r.type==="vehicle"&&q.result.some(x=>x.vehicle===r.id)){tx.abort();return;}s.delete(r.id);};});}
 export const replace=rows=>write(s=>{s.clear();for(const r of rows)s.put(r);});

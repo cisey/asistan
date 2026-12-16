@@ -34,7 +34,7 @@ export function consumption(records,vehicle){
  if(base!==null){liters+=r.liters;cost+=r.amount;}
  if(r.full){if(base!==null&&r.odometer>base){km+=r.odometer-base;total+=liters;totalCost+=cost;}base=r.odometer;liters=0;cost=0;}
  }
- return km?{km,liters:total,per100:total/km*100,costPerKm:totalCost/km}:null;
+ return km?{km,liters:total,per100:total*100/km,costPerKm:totalCost/km}:null;
 }
 export const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 export function monthly(records,keys,month){return records.filter(r=>keys.includes(r.type)&&r.date?.startsWith(month)).reduce((s,r)=>s+(r.amount||0),0);}
