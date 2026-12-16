@@ -1,11 +1,17 @@
+export const choices={official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
 export const types={
 vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1]]},
 fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["name","İstasyon","text"]]},
 service:{title:"Araç bakımı",fields:[["vehicle","Araç","vehicle",1],["name","İşlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"],["dueKm","Sonraki bakım kilometresi","number"]]},
 carExpense:{title:"Araç gideri",fields:[["vehicle","Araç","vehicle",1],["name","Gider adı","text",1],["date","Tarih","date",1],["amount","Tutar (TL)","number",1],["due","Yenileme / son tarih","date"]]},
 bill:{title:"Fatura",fields:[["name","Fatura türü","text",1],["date","Fatura tarihi","date",1],["amount","Tutar (TL)","number",1],["due","Son ödeme tarihi","date"],["paid","Ödendi","checkbox"]]},
-subscription:{title:"Abonelik",fields:[["name","Abonelik adı","text",1],["amount","Ödeme tutarı (TL)","number",1],["due","Sonraki ödeme tarihi","date",1],["cycle","Ödeme sıklığı","cycle",1]]},
+subscription:{title:"Abonelik",fields:[["name","Abonelik adı","text",1],["amount","Ödeme tutarı (TL)","number",1],["due","Sonraki ödeme tarihi","date",1],["cycle","Ödeme sıklığı","cycle",1],["anchor","Ödeme günü (1–31, isteğe bağlı)","number"]]},
 item:{title:"Ev eşyası",fields:[["name","Eşya adı","text",1],["detail","Marka / model / seri numarası","text"],["date","Alış tarihi","date"],["amount","Alış fiyatı (TL)","number"],["due","Garanti bitişi","date"]]},
+official:{title:"Muayene, sigorta ve MTV",fields:[["vehicle","Araç","vehicle",1],["category","İşlem türü","official",1],["date","İşlem tarihi","date",1],["amount","Tutar (TL)","number"],["due","Son tarih / yenileme","date"],["name","Açıklama","text"]]},
+tire:{title:"Lastik geçmişi",fields:[["vehicle","Araç","vehicle",1],["category","Lastik türü","tire",1],["name","Marka / model / işlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"]]},
+meter:{title:"Sayaç okumaları",fields:[["category","Sayaç türü","meter",1],["name","Sayaç adı","text",1],["date","Okuma tarihi","date",1],["reading","Sayaç değeri","number",1]]},
+payment:{title:"Abonelik ödeme geçmişi",fields:[["name","Abonelik","text",1],["date","Ödeme tarihi","date",1],["amount","Tutar (TL)","number",1],["period","Ödenen vade","date",1]]},
+shopping:{title:"Alışveriş listesi",fields:[["name","İhtiyaç","text",1],["detail","Miktar / not","text"],["paid","Alındı","checkbox"]]},
 homeService:{title:"Ev bakımı",fields:[["name","Bakım adı","text",1],["date","Son bakım tarihi","date"],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"]]}
 };
 export const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -17,9 +23,13 @@ export function validate(r,all=[]){
  if(kind==="date"&&!validDate(v))throw Error(label+" geçersiz.");
  if(kind==="checkbox"&&typeof v!=="boolean")throw Error(label+" geçersiz.");
  if(kind==="vehicle"&&!all.some(x=>x.type==="vehicle"&&x.id===v))throw Error("Araç bulunamadı.");
- if(kind==="cycle"&&!["monthly","yearly"].includes(v))throw Error("Ödeme sıklığı geçersiz.");
+ if(Object.hasOwn(choices,kind)&&!choices[kind].some(([id])=>id===v))throw Error(label+" geçersiz.");
+ if(key==="anchor"&&(!Number.isInteger(v)||v<1||v>31))throw Error("Ödeme günü 1–31 arasında olmalı.");
+ if(["odometer","dueKm"].includes(key)&&!Number.isInteger(v))throw Error(label+" tam sayı olmalı.");
  if(kind==="text"&&(typeof v!=="string"||v.length>500||!v.trim()))throw Error(label+" geçersiz.");
  }
+ if(r.type==="service"&&r.dueKm!==undefined&&r.dueKm<r.odometer)throw Error("Sonraki bakım kilometresi mevcut kilometreden küçük olamaz.");
+ if(r.date&&r.due&&r.due<r.date&&["service","official","homeService","item"].includes(r.type))throw Error("Sonraki tarih işlem tarihinden önce olamaz.");
  return r;
 }
 export function backupRecords(raw){
@@ -32,9 +42,49 @@ export function consumption(records,vehicle){
  let base=null,liters=0,cost=0,km=0,total=0,totalCost=0;
  for(const r of rows){
  if(base!==null){liters+=r.liters;cost+=r.amount;}
- if(r.full){if(base!==null&&r.odometer>base){km+=r.odometer-base;total+=liters;totalCost+=cost;}base=r.odometer;liters=0;cost=0;}
+ if(r.full){if(base!==null&&r.odometer===base)continue;if(base!==null&&r.odometer>base){km+=r.odometer-base;total+=liters;totalCost+=cost;}base=r.odometer;liters=0;cost=0;}
  }
  return km?{km,liters:total,per100:total*100/km,costPerKm:totalCost/km}:null;
 }
 export const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 export function monthly(records,keys,month){return records.filter(r=>keys.includes(r.type)&&r.date?.startsWith(month)).reduce((s,r)=>s+(r.amount||0),0);}
+
+export const carCostTypes=["fuel","service","carExpense","official","tire"];
+export const homeCostTypes=["bill","item","homeService","payment"];
+export function nextDue(due,cycle,anchor=Number(due.slice(8))){
+ if(!validDate(due)||!["monthly","yearly"].includes(cycle)||!Number.isInteger(anchor)||anchor<1||anchor>31)throw Error("Geçersiz vade.");
+ const [y,m]=due.split("-").map(Number),next=new Date(Date.UTC(y,m-1+(cycle==="monthly"?1:12),1));
+ const year=next.getUTCFullYear(),month=next.getUTCMonth(),last=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ return new Date(Date.UTC(year,month,Math.min(anchor,last))).toISOString().slice(0,10);
+}
+export function paySubscription(s,date){
+ if(s.type!=="subscription"||!validDate(date))throw Error("Geçersiz ödeme.");
+ validate(s);
+ const anchor=s.anchor??Number(s.due.slice(8));
+ const payment={id:"payment:"+s.id+":"+s.due,type:"payment",name:s.name,date,amount:s.amount,period:s.due};
+ return {payment,next:{...s,anchor,due:nextDue(s.due,s.cycle,anchor)}};
+}
+export function latestKm(records,id){return records.reduce((max,r)=>r.id===id||r.vehicle===id?Math.max(max,r.odometer||0):max,0);}
+export function reminders(records,date=today()){
+ const groups=new Map(),others=[];
+ for(const r of records){
+  if(["service","homeService","official"].includes(r.type)){
+   const key=JSON.stringify([r.type,r.vehicle||"",r.category||r.name?.trim().toLocaleLowerCase("tr-TR")||""]);
+   const old=groups.get(key);
+   if(!old||(r.date||"")>(old.date||"")||(r.date===old.date&&(r.odometer||0)>(old.odometer||0)))groups.set(key,r);
+  }else others.push(r);
+ }
+ return [...others,...groups.values()].filter(r=>!r.paid&&(r.due||r.dueKm!==undefined)).map(r=>{
+  const days=r.due?Math.round((Date.parse(r.due)-Date.parse(date))/86400000):null;
+  const km=r.dueKm!==undefined?r.dueKm-latestKm(records,r.vehicle):null;
+  const urgent=(days!==null&&days<=0)||(km!==null&&km<=0);
+  const soon=urgent||(days!==null&&days<=30)||(km!==null&&km<=1000);
+  return {r,days,km,urgent,soon};
+ }).sort((a,b)=>Number(b.urgent)-Number(a.urgent)||Number(b.soon)-Number(a.soon)||(a.days??Infinity)-(b.days??Infinity)||(a.km??Infinity)-(b.km??Infinity));
+}
+export function meterSummary(records){
+ const groups=new Map();for(const r of records.filter(r=>r.type==="meter")){const key=JSON.stringify([r.category,r.name.trim().toLocaleLowerCase("tr-TR")]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ return [...groups.values()].map(group=>{group.sort((a,b)=>b.date.localeCompare(a.date));const [last,prev]=group;return {name:last.name,category:last.category,date:last.date,previous:prev?.date,usage:prev&&last.date>prev.date&&last.reading>=prev.reading?last.reading-prev.reading:null};});
+}
+export function tripCost(km,per100,price){if(![km,per100,price].every(x=>Number.isFinite(x)&&x>=0))throw Error("Geçersiz yol bilgisi.");const liters=km*per100/100;return {liters,cost:liters*price};}
+export function annualSeries(records,keys,year){return Array.from({length:12},(_,i)=>monthly(records,keys,year+"-"+String(i+1).padStart(2,"0")));}

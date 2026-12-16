@@ -7,3 +7,5 @@
 5. İsteğe bağlı Türkiye Atlası ve diğer kişisel araç bağlantıları.
 
 Sunucu veya ücretli API kullanılmayacak. Yerel veri ve JSON yedekleme korunacak.
+
+Aşama 3/4'ün ilk kayıt ve hesaplama özellikleri eklendi; gerçek cihaz kabulü, garanti ekleri, bildirim stratejisi ve veri aktarımı henüz açık.

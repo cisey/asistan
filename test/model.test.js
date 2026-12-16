@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate} from "../model.js";
+import test from "node:test";import assert from "node:assert/strict";import {consumption,validate,backupRecords,monthly,validDate,nextDue,paySubscription,reminders,meterSummary,tripCost,annualSeries} from "../model.js";
 const v={id:"v",type:"vehicle",name:"Araç",odometer:100};
 const fuel=(id,odometer,liters,full,amount=100)=>({id,type:"fuel",vehicle:"v",date:"2026-12-16",odometer,liters,full,amount});
 test("first fill alone is not consumption",()=>assert.equal(consumption([fuel("a",100,40,true)],"v"),null));
@@ -10,3 +10,13 @@ test("backup duplicate rejected",()=>assert.throws(()=>backupRecords({version:1,
 test("backup valid",()=>assert.deepEqual(backupRecords({version:1,records:[v]}),[v]));
 test("calendar date",()=>{assert.equal(validDate("2026-02-30"),false);assert.equal(validDate("2026-12-16"),true);});
 test("month totals",()=>assert.equal(monthly([fuel("a",100,10,true,350)],["fuel"],"2026-12"),350));
+test("January 31 retains anchor after February",()=>{const s={id:"s",type:"subscription",name:"Test",amount:100,due:"2027-01-31",cycle:"monthly"};const first=paySubscription(s,"2027-01-31");assert.equal(first.next.due,"2027-02-28");assert.equal(paySubscription(first.next,"2027-02-28").next.due,"2027-03-31");assert.equal(first.payment.period,"2027-01-31");});
+test("annual leap-day clamp",()=>assert.equal(nextDue("2024-02-29","yearly",29),"2025-02-28"));
+test("bad subscription anchor",()=>assert.throws(()=>validate({id:"s",type:"subscription",name:"Test",amount:100,due:"2027-01-31",cycle:"monthly",anchor:32})));
+test("maintenance superseded and overdue km",()=>{const old={id:"o",type:"service",vehicle:"v",name:"Yağ",date:"2026-01-01",odometer:100,dueKm:200};const newer={...old,id:"n",date:"2026-02-01",odometer:200,dueKm:300};const rs=reminders([v,old,newer,fuel("a",350,20,true)],"2026-12-16");assert.equal(rs.length,1);assert.equal(rs[0].km,-50);assert.equal(rs[0].urgent,true);});
+test("paid bills excluded",()=>assert.equal(reminders([{type:"bill",paid:true,due:"2026-01-01"}]).length,0));
+test("meter consumption and resets",()=>{const a={type:"meter",category:"gas",name:"Ev",date:"2026-01-01",reading:100};const b={...a,date:"2026-02-01",reading:130};assert.equal(meterSummary([a,b])[0].usage,30);assert.equal(meterSummary([a,{...b,reading:10}])[0].usage,null);});
+test("trip calculation",()=>assert.deepEqual(tripCost(500,6,50),{liters:30,cost:1500}));
+test("negative trip inputs rejected",()=>assert.throws(()=>tripCost(-5,6,50)));
+test("annual monthly sums",()=>assert.deepEqual(annualSeries([fuel("a",100,20,true,200)],["fuel"],"2026"),[0,0,0,0,0,0,0,0,0,0,0,200]));
+test("same odometer full fills retained for next completed interval",()=>assert.deepEqual(consumption([fuel("a",100,40,true),fuel("b",100,5,true),fuel("c",600,30,true)],"v"),{km:500,liters:35,per100:7,costPerKm:0.4}));
