@@ -61,3 +61,6 @@ ASA-01–07 için [takip tablosu](AUDIT_TRACKER.md). 49 model assertion başarı
 
 ## 1.0 — kararlı sürüm
 Hedefli bağımsız kabul (v0.16): 56/56 Node, 21/21 Chromium, 10/10 canlı dosya, ASA-08/09 kapandı. ASA-05 açık. İş mantığı ve DB şeması aynen korundu; yalnız sürüm etiketleri, cache adı, paket sürümü ve belgeler değişti. [Sürüm notları](RELEASE_NOTES.md). Yeni SHA için CI ve Pages ayrıca doğrulanacak.
+
+## Alt bilgi bağlantıları
+Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı ve README’deki canlı uygulama adresi korundu. Daha önce kurulmuş uygulamaların yeni alt bilgiyi alabilmesi için yalnızca PWA kabuk önbelleğinin anahtarı yenilendi; uygulama sürümü ve verileri değişmedi.

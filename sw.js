@@ -1,4 +1,4 @@
-const CACHE="cisey-asistan-v1.0.0";
+const CACHE="cisey-asistan-v1.0.0-footer";
 const ASSETS=["./","./index.html","./style.css?v=16","./app.js?v=16","./model.js?v=16","./db.js?v=16","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting();})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();await Promise.all((await caches.keys()).filter(k=>k.startsWith("cisey-asistan-")&&k!==CACHE).map(k=>caches.delete(k)));})()));
