@@ -2,7 +2,7 @@
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
-Canlı adres: https://cisey.github.io/asistan/
+🌐 **Canlı site:** [https://cisey.github.io/asistan/](https://cisey.github.io/asistan/)
 
 Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar arası otomatik eşitleme yoktur. Düzenli JSON yedeği alın.
 
