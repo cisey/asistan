@@ -47,6 +47,7 @@ const drive="https://www.googleapis.com/drive/v3/";
 const uploads="https://www.googleapis.com/upload/drive/v3/";
 const prop="asistan-renewal";
 const fields="id,mimeType,ownedByMe,shared,trashed,appProperties";
+export const DOCUMENT_TYPES=Object.freeze({...TYPES,inspectionReport:"Ekspertiz raporu"});
 const docKind="asistan-document";
 const recordKey=/^[a-f0-9]{64}$/;
 export async function documentKey(id){
@@ -56,7 +57,7 @@ export async function documentKey(id){
 function documentRecord(f){
   const p=f?.appProperties;
   if(!f||!ID.test(f.id||"")||f.ownedByMe!==true||f.shared!==false||f.trashed===true||f.mimeType!=="application/pdf"||
-     p?.kind!==docKind||!recordKey.test(p.key||"")||!Object.hasOwn(TYPES,p.type||""))return null;
+     p?.kind!==docKind||!recordKey.test(p.key||"")||!Object.hasOwn(DOCUMENT_TYPES,p.type||""))return null;
   return {id:f.id,key:p.key,type:p.type};
 }
 export class DriveError extends Error {
@@ -135,9 +136,9 @@ export class PrivateDrive {
     return result;
   }
   async saveDocument({type,key,file}){
-    if(!Object.hasOwn(TYPES,type)||!recordKey.test(key))throw Error("Önce yerel bir poliçe veya taahhüt seç.");
+    if(!Object.hasOwn(DOCUMENT_TYPES,type)||!recordKey.test(key))throw Error("Önce yerel bir poliçe veya taahhüt seç.");
     await checkPdf(file);
-    const meta={name:"Asistan - "+TYPES[type]+" - "+crypto.randomUUID().slice(0,8)+".pdf",mimeType:"application/pdf",appProperties:{kind:docKind,type,key}};
+    const meta={name:"Asistan - "+DOCUMENT_TYPES[type]+" - "+crypto.randomUUID().slice(0,8)+".pdf",mimeType:"application/pdf",appProperties:{kind:docKind,type,key}};
     const boundary="asistan-"+crypto.randomUUID();
     const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`,file,`\r\n--${boundary}--\r\n`]);
     const item=documentRecord(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));

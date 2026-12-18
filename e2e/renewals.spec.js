@@ -179,7 +179,7 @@ test("Gerçek PDF kasası yerel kaydı çoğaltmaz ve yalnız onaylanan tarihi d
     await expect(page.getByRole("heading",{name:"Özel PDF belgeleri"})).toBeVisible();
     await expect(page.getByRole("form",{name:"Yeni kayıt"})).toHaveCount(0);
     await page.getByRole("combobox",{name:"Mevcut yerel kayıt"}).selectOption({label:"Cep telefonu taahhüdü · Örnek hat"});
-    await page.getByLabel(/Poliçe PDF/).setInputFiles({name:"synthetic.pdf",mimeType:"application/pdf",buffer:pdf()});
+    await page.getByLabel(/PDF belgesi/).setInputFiles({name:"synthetic.pdf",mimeType:"application/pdf",buffer:pdf()});
     await expect(page.getByLabel("Yerel kayda uygulanacak tarih")).toHaveValue("2027-03-18");
     expect(db.first).toHaveLength(0);
     await page.getByRole("button",{name:"PDF’yi Drive’a kaydet",exact:true}).click();
@@ -195,5 +195,39 @@ test("Gerçek PDF kasası yerel kaydı çoğaltmaz ve yalnız onaylanan tarihi d
     const card=page.locator(".card").filter({hasText:"Örnek hat"});
     await expect(card).toHaveCount(1);await expect(card).toContainText("18.03.2027");
     expect(db.first).toHaveLength(1);
+  }finally{await context.close();}
+});
+
+test("Araç tarihleri ayrı saklanır ve ekspertiz PDF’si araca bağlanır",async({browser})=>{
+  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:360,height:800}});
+  const db={first:[]};
+  try{
+    await fakeSite(context,"first",db,false,true);
+    const page=await context.newPage();
+    await page.goto(fixture+"/#car");
+    await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
+    const form=page.locator("#editor");
+    await expect(form.getByLabel("Kilometre kayıt tarihi")).toHaveValue(/^\d{4}-\d\d-\d\d$/);
+    await expect(form.getByLabel("Satın alma tarihi")).toHaveValue("");
+    await form.getByLabel("Araç adı").fill("Deneme otomobili");
+    await form.getByLabel("Başlangıç kilometresi").fill("42600");
+    await form.getByLabel("Kilometre kayıt tarihi").fill("2026-12-19");
+    await form.getByLabel("Satın alma tarihi").fill("2024-05-30");
+    await form.getByRole("button",{name:"Kaydet",exact:true}).click();
+    await expect(page.locator("#notice")).toHaveText("Kaydedildi.");
+    await page.reload();
+    const card=page.locator(".record-vehicle").filter({hasText:"Deneme otomobili"});
+    await expect(card).toContainText("KM tarihi: 19.12.2026");
+    await expect(card).toContainText("Satın alma tarihi: 30.05.2024");
+    await card.getByRole("button",{name:"Ekspertiz PDF’si",exact:true}).click();
+    await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
+    await expect(page.getByRole("combobox",{name:"Mevcut yerel kayıt"}).locator("option:checked")).toHaveText("Ekspertiz raporu · Deneme otomobili");
+    await page.getByLabel(/PDF belgesi/).setInputFiles({name:"expert.pdf",mimeType:"application/pdf",buffer:pdf()});
+    await expect(page.getByText("Ekspertiz PDF’si hazır.",{exact:false})).toBeVisible();
+    await expect(page.getByLabel("Yerel kayda uygulanacak tarih")).toBeHidden();
+    await page.getByRole("button",{name:"PDF’yi Drive’a kaydet",exact:true}).click();
+    await expect(page.locator("#vault-list")).toContainText("Ekspertiz raporu");
+    expect(db.first[0].appProperties.type).toBe("inspectionReport");
+    expect(Object.keys(db.first[0].appProperties).sort()).toEqual(["key","kind","type"]);
   }finally{await context.close();}
 });

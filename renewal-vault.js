@@ -1,7 +1,7 @@
-import {TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=3";
-import {readPDFDate} from "./pdf-date.js?v=3";
+import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=4";
+import {readPDFDate} from "./pdf-date.js?v=4";
 
-const typeFor=r=>r.type==="official"&&["traffic","casco"].includes(r.category)?r.category:r.type==="homeRenewal"?({dask:"dask",home:"home",mobile:"phone",internet:"internet"})[r.category]:null;
+const typeFor=r=>r.type==="vehicle"?"inspectionReport":r.type==="official"&&["traffic","casco"].includes(r.category)?r.category:r.type==="homeRenewal"?({dask:"dask",home:"home",mobile:"phone",internet:"internet"})[r.category]:null;
 const fmt=date=>date.split("-").reverse().join(".");
 const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export function setupVault({status,handle}){
@@ -20,14 +20,17 @@ export function setupVault({status,handle}){
     epoch++;conn=null;items=new Map();selected=null;saving=false;applying=false;held=null;resetFile();
     section.hidden=true;select.replaceChildren();list.replaceChildren();
   }
-  function label(r){return TYPES[typeFor(r)]+(r.name?" · "+r.name:"");}
+  function label(r){return DOCUMENT_TYPES[typeFor(r)]+(r.name?" · "+r.name:"");}
   async function loadLocal(gen){
     try{
-      db=await import("./db.js?v=21");
+      db=await import("./db.js?v=22");
       const rows=await db.all(),next=new Map();
       for(const r of rows){if(typeFor(r))next.set(await documentKey(r.id),r);}
       if(gen!==epoch)return;
-      const retained=select.value;items=next;
+      const target=new URLSearchParams(location.hash.slice(1)).get("ekspertiz");
+      const requested=target?await documentKey(target):"";
+      if(gen!==epoch)return;
+      const retained=select.value||requested;items=next;
       select.replaceChildren(new Option("Yerel kayıt seç…",""));
       for(const [key,r] of items)select.add(new Option(label(r),key));
       select.value=items.has(retained)?retained:"";selected=items.get(select.value);
@@ -49,7 +52,7 @@ export function setupVault({status,handle}){
       for(const doc of documents){
         const local=items.get(doc.key),num=(counts.get(doc.key)||0)+1;counts.set(doc.key,num);
         const article=element("article","");article.className="renewal-row";
-        article.append(element("h4",local?label(local):TYPES[doc.type]),element("p",local?"Belge "+num+(local.due?" · Yerel bitiş: "+fmt(local.due):""):"Bu kayıt bu cihazda yok. PDF yine Drive’da açılabilir."));
+        article.append(element("h4",local?label(local):DOCUMENT_TYPES[doc.type]),element("p",local?"Belge "+num+(local.due?" · Yerel bitiş: "+fmt(local.due):""):"Bu kayıt bu cihazda yok. PDF yine Drive’da açılabilir."));
         const button=element("button","PDF bağlantısını doğrula");button.type="button";
         button.onclick=async()=>{
           button.disabled=true;
@@ -72,7 +75,9 @@ export function setupVault({status,handle}){
     if(!selected||!picked||held)return;
     try{await checkPdf(picked);}catch(error){if(gen===epoch&&job===request){note.textContent=error.message;file.value="";}return;}
     if(gen!==epoch||job!==request)return;
-    note.textContent="PDF’de bitiş tarihi aranıyor…";pdf=picked;controls();
+    pdf=picked;controls();
+    if(typeFor(selected)==="inspectionReport"){note.textContent="Ekspertiz PDF’si hazır. Yerel araç veya kilometre tarihi değiştirilmez.";return;}
+    note.textContent="PDF’de bitiş tarihi aranıyor…";
     let result="";
     try{result=await readPDFDate(picked,()=>job===request&&gen===epoch);}catch{}
     if(gen!==epoch||job!==request)return;
@@ -84,7 +89,7 @@ export function setupVault({status,handle}){
   };
   apply.onclick=async()=>{
     const gen=epoch,snapshot=selected,chosen=date.value,key=select.value;
-    if(!snapshot||!dateValid(chosen)||applying||saving||!db)return;
+    if(!snapshot||typeFor(snapshot)==="inspectionReport"||!dateValid(chosen)||applying||saving||!db)return;
     if(!window.confirm("Yerel kayıttaki bitiş tarihi "+fmt(chosen)+" olarak değişsin mi?"))return;
     applying=true;controls();
     try{

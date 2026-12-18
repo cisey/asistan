@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Yenilemeler · Asistan</title><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=21"><link rel="stylesheet" href="./renewals.css"></head>
+<title>Yenilemeler · Asistan</title><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=22"><link rel="stylesheet" href="./renewals.css"></head>
 <body><header><a class="brand" href="./#home">← Asistan</a><button id="theme" aria-label="Temayı değiştir">◐ Tema</button></header>
 <main><h1>Yenilemeler</h1><p>Poliçeleri ve taahhütleri takip et. PDF’ler yalnızca seçtiğin Google Drive hesabına kaydedilir.</p>
 <section id="pilot-intro" class="card" hidden><h2>Google Drive bağlantı denemesi</h2><p>Yalnız Asistan’ın oluşturduğu sahte PDF kullanılabilir. Kendi belgelerini bu aşamada yükleyemezsin. Tarih ve hatırlatmalar Araç ve Ev’de kalır.</p></section>
@@ -18,10 +18,10 @@
 <section id="pilot-workspace" class="card" hidden><h2>Örnek PDF</h2><p>Bu işlem bağlı Drive hesabında kişisel bilgi içermeyen bir deneme dosyası oluşturur.</p><button type="button" id="pilot-save" disabled>Örnek PDF’yi Drive’a kaydet</button><div id="pilot-record"></div></section>
 <section id="vault" class="card" hidden><h2>Özel PDF belgeleri</h2>
 <p>Poliçe ve taahhüt tarihleri Araç ve Ev’de kalır. PDF seçtiğinde tarih cihazında incelenir. Dosya ancak “PDF’yi Drive’a kaydet” düğmesine basınca bağlı hesabına gider.</p>
-<p>Önce kaydını <a href="./#car">Araç</a> veya <a href="./#house">Ev</a> bölümünde oluştur.</p>
+<p>Önce kaydını <a href="./#car">Araç</a> veya <a href="./#house">Ev</a> bölümünde oluştur. Ekspertiz raporu için doğrudan araç kaydını seç.</p>
 <div id="vault-entry">
 <label for="vault-row">Mevcut yerel kayıt</label><select id="vault-row"></select>
-<label for="vault-file">Poliçe PDF’si (en çok 12 MiB)</label><input id="vault-file" type="file" accept=".pdf,application/pdf" disabled>
+<label for="vault-file">PDF belgesi (en çok 12 MiB)</label><input id="vault-file" type="file" accept=".pdf,application/pdf" disabled>
 <p id="vault-suggestion" role="status"></p>
 <div id="vault-date-entry" hidden><label for="vault-date">Yerel kayda uygulanacak tarih</label><input id="vault-date" type="date" min="2000-01-01" max="2099-12-31"><button type="button" id="vault-apply">Bu tarihi yerel kayda uygula</button></div>
 <button type="button" id="vault-save" class="primary" disabled>PDF’yi Drive’a kaydet</button>
@@ -57,4 +57,4 @@
 <p id="edit-status" role="status"></p>
 <button id="edit-save" type="submit" class="primary">Değişiklikleri kaydet</button>
 </form></dialog>
-<script type="module" src="./renewals.js?v=3"></script></body></html>
+<script type="module" src="./renewals.js?v=4"></script></body></html>

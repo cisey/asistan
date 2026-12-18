@@ -1,4 +1,4 @@
-# Asistan 1.2.2
+# Asistan 1.2.3
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
@@ -17,6 +17,7 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme.
 
 - **Ev → Poliçe ve taahhüt:** DASK, konut sigortası, cep telefonu ve internet sözleşmelerinin bitişini yerelde kaydedin. Trafik sigortası ve kasko tarihleri Araç’ta kalır.
 - **Ana sayfa → Hatırlatmalar → Takvim’e ekle:** Google Takvim taslağı açar; otomatik kayıt veya bildirim oluşturmaz. Kısa ad yalnız seçilirse aktarılır.
+- **Araç → Düzenle:** Kilometre kayıt tarihini ve satın alma tarihini ayrı girin. Araç kartındaki “Ekspertiz” raporu özel Drive’da saklar.
 - **Araç → + Lastik:** Seçili aracın yazlık ve kışlık setlerine gider.
 
 Tarih, tutar ve hatırlatmanın ana kaydı Araç/Ev’dedir; JSON yedeğiyle taşınır. Yenilemeler, aynı tarihi ikinci kez girmeden, mevcut bir Araç/Ev kaydına özel Drive PDF’si bağlar. Tarih önerisi tarayıcıda hazırlanır ve ancak ayrıca onaylanırsa yerel kayda yazılır.

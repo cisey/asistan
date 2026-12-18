@@ -1,4 +1,4 @@
-import {checkPdf,proposedDate} from "./renewal-core.js?v=3";
+import {checkPdf,proposedDate} from "./renewal-core.js?v=4";
 export async function readPDFDate(pdf,isCurrent=()=>true){
   await checkPdf(pdf);
   if(!isCurrent())return "";

@@ -5,7 +5,7 @@ export function tireHistory(records,vehicle,category){
  return {purchase:history.find(r=>r.tireAction==="purchase"),fitting:history.find(r=>r.tireAction==="fit"),history};
 }
 export const types={
-vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1]]},
+vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1],["kmDate","Kilometre kayıt tarihi","date"],["purchaseDate","Satın alma tarihi","date"]]},
 mileage:{title:"Kilometre kayıtları",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["name","Not","text"]]},
 fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["order","Aynı gün ve km için dolum sırası (isteğe bağlı)","number"],["name","İstasyon","text"]]},
 service:{title:"Araç bakımı",fields:[["vehicle","Araç","vehicle",1],["name","İşlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"],["dueKm","Sonraki bakım kilometresi","number"]]},
