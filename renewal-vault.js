@@ -1,4 +1,4 @@
-import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=4";
+import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=5";
 import {readPDFDate} from "./pdf-date.js?v=4";
 
 const typeFor=r=>r.type==="vehicle"?"inspectionReport":r.type==="official"&&["traffic","casco"].includes(r.category)?r.category:r.type==="homeRenewal"?({dask:"dask",home:"home",mobile:"phone",internet:"internet"})[r.category]:null;
@@ -114,7 +114,9 @@ export function setupVault({status,handle}){
       if(gen===epoch){held=true;handle(error);if(gen===epoch)note.textContent="Tekrar yüklemeden önce bağlantıyı kesip geri bağlanarak Drive listesini kontrol et.";}
     }finally{if(gen===epoch){saving=false;controls();}}
   };
-  return {get busy(){return saving||applying;},close,async open(connection){
+  return {get busy(){return saving||applying;},close,async refresh(){
+    if(!conn||saving||applying)return;const gen=epoch;await loadLocal(gen);if(gen===epoch)await loadDocs(gen);
+  },async open(connection){
     close();
     conn=connection;const gen=epoch;entry.hidden=true;section.hidden=false;
     await loadLocal(gen);if(gen===epoch)await loadDocs(gen);

@@ -16,6 +16,12 @@
 <p id="demo-status" role="status"></p><p id="demo-result" role="status"></p>
 </section>
 <section id="pilot-workspace" class="card" hidden><h2>Örnek PDF</h2><p>Bu işlem bağlı Drive hesabında kişisel bilgi içermeyen bir deneme dosyası oluşturur.</p><button type="button" id="pilot-save" disabled>Örnek PDF’yi Drive’a kaydet</button><div id="pilot-record"></div></section>
+<section id="drive-backup" class="card" hidden>
+<details id="drive-backup-details"><summary>Şifreli Drive yedeği</summary>
+<p>Araç ve Ev kayıtlarını şifreli olarak Drive’a yedekle. Parola cihazda saklanmaz; unutursan yedek açılamaz. Önceki yedekler otomatik silinmez.</p>
+<p>Drive’daki PDF’ler yedeğin parçası değildir. Yedekleme manueldir.</p>
+<div class="actions"><button type="button" id="drive-backup-save">Şifreli Drive yedeği al</button><button type="button" id="drive-backup-refresh">Yedek listesini yenile</button></div>
+<p id="drive-backup-status" role="status"></p><div id="drive-backup-list"></div></details></section>
 <section id="vault" class="card" hidden><h2>Özel PDF belgeleri</h2>
 <p>Poliçe ve taahhüt tarihleri Araç ve Ev’de kalır. PDF seçtiğinde tarih cihazında incelenir. Dosya ancak “PDF’yi Drive’a kaydet” düğmesine basınca bağlı hesabına gider.</p>
 <p>Önce kaydını <a href="./#car">Araç</a> veya <a href="./#house">Ev</a> bölümünde oluştur. Ekspertiz raporu için doğrudan araç kaydını seç.</p>
@@ -57,4 +63,4 @@
 <p id="edit-status" role="status"></p>
 <button id="edit-save" type="submit" class="primary">Değişiklikleri kaydet</button>
 </form></dialog>
-<script type="module" src="./renewals.js?v=4"></script></body></html>
+<script type="module" src="./renewals.js?v=5"></script></body></html>

@@ -41,3 +41,8 @@ Bu adayda bağlantı yalnız `https://cisey.pages.dev` üzerinde ve `acceptanceO
 
 ## Özel PDF belgeleri (tek kayıt kaynağı)
 Araç’ta trafik/kasko veya Ev’de DASK/konut/telefon/internet kaydı oluştur. Yenilemeler’de aynı Google hesabıyla bağlan, yerel kaydı seç ve PDF’yi yükle. Tutar ve hatırlatmalar yerel kayıtta, belge özel Drive’da kalır. Yerel bitiş tarihini yalnız ayrı düğme ve onayla değiştir. Dosya adı geneldir; yerel etiket, tutar, not ve tarih Drive dosya üstverisine gönderilmez. Aynı hesapla PDF başka cihazda açılır, ancak Araç/Ev verisini otomatik eşitlemez. JSON yedeği PDF’leri içermez.
+
+## Şifreli Drive yedeği
+Asistan’ın Drive hesabı ve dar `drive.file` izni değişmez. Şifreleme tarayıcıda AES-256-GCM ve PBKDF2-SHA256 ile yapılır. Parola kaydedilmez; Drive’a yalnız şifreli JSON gider. Doğrulama, yeni yüklenen geçici dosyanın özel olduğunu ve Drive’dan geri okunan içeriğin birebir eşleştiğini kontrol eder. Ardından yalnız yeni dosya doğrulanmış yedeğe dönüştürülür; eskiler otomatik silinmez. Boş cihaz ve 4,9 MB üstü Drive yüklemesi reddedilir. Daha büyük yedekler Yedek ekranından yerel şifreli dosya olarak indirilebilir.
+ 
+Geri yükleme mevcut kayıtların üzerine yazmaz; tarih, ekleme ve çakışmalar yazmadan önce gösterilir. İndirilen şifreli dosya Yedek ekranından internetsiz açılabilir. Yerel bilgilerin yanı sıra mevcut Drive PDF’lerinin bağlantı kimliği korunur ama PDF dosyaları şifreli JSON’a gömülmez. Başka bir Google hesabı kullanarak gerçek belgeye kabul testi yapılmaz; yalnız sahte kayıtlar kullanılır.

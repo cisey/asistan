@@ -1,5 +1,5 @@
-const CACHE="cisey-asistan-v1.2.3";
-const ASSETS=["./","./rehber.html","./style.css?v=22","./app.js?v=22","./model.js?v=22","./db.js?v=22","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
+const CACHE="cisey-asistan-v1.3.0";
+const ASSETS=["./","./rehber.html","./style.css?v=22","./app.js?v=23","./secure-backup.js?v=1","./backup-ui.js?v=1","./model.js?v=22","./db.js?v=22","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting();
 })()));

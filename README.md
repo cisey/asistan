@@ -1,4 +1,4 @@
-# Asistan 1.2.3
+# Asistan 1.3
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
@@ -24,6 +24,12 @@ Tarih, tutar ve hatırlatmanın ana kaydı Araç/Ev’dedir; JSON yedeğiyle ta�
 
 Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklayın. Belgeler kayıt başına 1 MiB, toplam veri 5 milyon JSON karakteri ile sınırlıdır.
 
+## Şifreli yedek
+- **Yedek → Şifreli yedeği hazırla:** Bir parola belirle; dosyayı cihaz dışında sakla. Aynı ekrandaki **Yedekten geri yükle** şifreli dosyayı internet olmadan açabilir.
+- **Yedek → Drive yedeklerini aç:** Kişisel Google hesabına bağlan; kayıtları cihazda şifreleyip özel Drive’a yükle. Başarı yalnız dosya geri okunup doğrulanınca gösterilir. Eski yedekler otomatik silinmez. Drive yükleme sınırı şifreli dosya için 4,9 MB; daha büyük dosyada yerel şifreli indirmeyi kullan.
+- **Geri yükleme:** Tarihi, yeni ve çakışan kayıtları yazmadan önce gösterir. Cihazdaki kayıt önceliklidir; farklı sürüm Drive yedeğinde kalır. Daha önce silinen kayıtlar eski yedekteyse yeniden eklenebilir. Parolayı kaybedersen o şifreli dosya açılamaz.
+- Yerel kayıt ve yerel ekler yedeklenir. Drive’daki poliçe/ekspertiz PDF’leri yedeğin içine kopyalanmaz; kayıt kimliği geri gelince aynı hesaptaki mevcut belgelerle yeniden eşleşir. Bu bir eşitleme değildir.
+
 ## Test
 `npm test` model testlerini çalıştırır. Tarayıcı kabul testleri GitHub Actions üzerinde Chromium ile yürütülür.
 
@@ -31,7 +37,7 @@ Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklay
 [MIT](LICENSE). PDF.js ayrı Apache-2.0 lisansıyla dağıtılır: [üçüncü taraf lisansı](vendor/PDFJS-LICENSE).
 
 ## Gizlilik ve kurtarma
-Yerel kayıtlar site adresine ve tarayıcıya bağlıdır. Yeni adrese geçerken eski adresten JSON yedeği alıp yeni adreste geri yükleyin. Yerel yedek şifrelenmez; hassas evrak saklamayın. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).
+Yerel kayıtlar site adresine ve tarayıcıya bağlıdır. Yeni adrese geçerken eski adresten JSON yedeği alıp yeni adreste geri yükleyin. Normal JSON yedeği şifrelenmez; hassas evrak saklamayın. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).
 
 Yeni abonelik ödemeleri, abonelik değişmediyse en son ödemeden başlayarak geri alınabilir. Eski ödeme kayıtları otomatik geri alınamaz.
 

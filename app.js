@@ -1,3 +1,5 @@
+import {BACKUP_FORMAT,MAX_BACKUP_FILE,encryptBackup,decryptBackup,parseBackup} from "./secure-backup.js?v=1";
+import {askBackupPassword,confirmEncryptedRestore,encryptedDownloadLink,encryptedFilename} from "./backup-ui.js?v=1";
 import {types,choices,validate,backupRecords,consumption,today,monthly,carCostTypes,homeCostTypes,latestKm,reminders,meterSummary,tripCost,annualSeries,attachmentTypes,documentMimes,validateAttachment,recordMatches,costBreakdown,reminderStatus,recordsCsv,latestFuelPrice,fuelIntervals,mergeBackup,backupSummary,mileageConflicts,fuelAmbiguity,canUndoPayment,sameRecord,tireHistory,tireActionLabel,reminderCalendarUrl} from "./model.js?v=22";
 import * as db from "./db.js?v=22";
 const $=s=>document.querySelector(s),main=$("#main"),dialog=$("#editor"),form=$("#recordForm");
@@ -77,14 +79,38 @@ function settings(){
  let last="";try{last=localStorage.getItem("asistan-last-backup")||"";}catch{}
  card.append(el("p",last?"Son yedek indirme isteği: "+last:"Henüz bu cihazda yedek indirme isteği kaydedilmedi.","muted"));
  card.append(btn("JSON yedeğini indir",async()=>{try{downloadBackup(await db.all());try{localStorage.setItem("asistan-last-backup",today());}catch{}await refresh();notice("Yedek indirme başlatıldı. Dosyayı güvenli yerde saklayın.");}catch(e){notice("Yedek alınamadı: "+e.message);}},"primary"));
+ const drive=el("a","Drive yedeklerini aç","atlas-link");drive.href="./renewals.html#drive-yedek";card.append(drive);
+ const encrypted=btn("Şifreli yedeği hazırla",async()=>{
+  if(backupBusy)return;backupBusy=true;encrypted.disabled=true;
+  try{
+   const snapshot=await db.all();if(!snapshot.length)throw Error("Bu cihazda kayıt yok. Boş yedek oluşturulmadı.");
+   const password=await askBackupPassword({newPassword:true});if(password===null)return;
+   notice("Kayıtlar bu cihazda şifreleniyor…");
+   const prepared=encryptedDownloadLink(await encryptBackup(snapshot,password),encryptedFilename());
+   encrypted.parentElement.querySelector(".encrypted-download")?.remove();
+   prepared.link.classList.add("encrypted-download");encrypted.after(prepared.link);
+   const watcher=new MutationObserver(()=>{if(!prepared.link.isConnected){prepared.dispose();watcher.disconnect();}});
+   watcher.observe(main,{subtree:true,childList:true});
+   notice("Dosya hazır; Şifreli dosyayı indir bağlantısına dokun. Parolasını güvenli yerde sakla.");
+  }catch(error){notice(error.message);}
+  finally{backupBusy=false;encrypted.disabled=false;}
+ });card.append(encrypted);
  card.append(btn("Tüm kayıtları CSV indir",async()=>{try{const all=await db.all();downloadCsv(all,all,"asistan");}catch(e){notice(e.message);}}));
- card.append(el("p","JSON tüm kayıtları ve belgeleri içerir. CSV sadece tablodur. Tarayıcı verileri silinirse kayıtlar kaybolabilir. Yedekler şifrelenmez. Kayıtlar bu site adresine ve tarayıcıya bağlıdır; hassas evrak saklamayın.","muted"));
+ card.append(el("p","JSON tüm kayıtları ve belgeleri içerir. CSV sadece tablodur. Tarayıcı verileri silinirse kayıtlar kaybolabilir. Normal JSON şifrelenmez. Şifreli yedek parolayla açılır. Drive PDF’leri bu dosyalara dahil değildir. Kayıtlar bu site adresine ve tarayıcıya bağlıdır; hassas evrak saklamayın.","muted"));
  const input=el("input"),mode=el("select");
  for(const [key,label] of [["merge","Mevcut kayıtları koru, yenileri ekle"],["replace","Tüm kayıtların yerine yükle"]]){const opt=el("option",label);opt.value=key;mode.append(opt);}
  input.type="file";input.accept=".json,application/json";
  input.onchange=async()=>{if(backupBusy)return;backupBusy=true;input.disabled=true;mode.disabled=true;try{
-  const selected=mode.value;const file=input.files[0];if(!file)return;if(file.size>20000000)throw Error("Dosya çok büyük.");
-  const restored=backupRecords(JSON.parse(await file.text())),expected=await db.all();
+  const selected=mode.value;const file=input.files[0];if(!file)return;if(file.size>MAX_BACKUP_FILE)throw Error("Dosya çok büyük.");
+  const parsed=parseBackup(await file.text());
+  if(parsed?.format===BACKUP_FORMAT){
+   const password=await askBackupPassword();if(password===null)return;
+   const decoded=await decryptBackup(parsed,password),expected=await db.all();
+   const {plan,accepted}=confirmEncryptedRestore(decoded,expected);
+   if(!accepted)return;if(plan.added)await db.merge(decoded.records,expected);await refresh();
+   notice(plan.added+" kayıt eklendi. "+plan.conflicts+" çakışmada bu cihazdaki kayıt korundu.");return;
+  }
+  const restored=backupRecords(parsed),expected=await db.all();
   if(selected==="merge"){const plan=mergeBackup(expected,restored);if(!confirm(plan.added+" yeni kayıt eklenecek, "+plan.unchanged+" aynı kayıt ve "+plan.conflicts+" çakışan kayıt korunacak."+(plan.mileageConflicts.length?" Uyarı: "+plan.mileageConflicts.length+" araçta tarih/km çelişkisi var; yakıt istatistikleri gizlenecek.":"")+" Devam edilsin mi?"))return;await db.merge(restored,expected);await refresh();notice(plan.added+" kayıt eklendi; "+plan.conflicts+" çakışma mevcut kayıt lehine korundu."+(plan.mileageConflicts.length?" Kilometre geçmişini kontrol edin.":""));}
   else{if(!confirm(expected.length+" mevcut kayıt kaldırılıp "+restored.length+" kayıt yüklenecek. Önceki tek kurtarma kopyası da değiştirilecek. Devam edilsin mi?"))return;if(!restored.length&&!await confirmEmptyReplacement())return;await db.replace(restored,expected);await refresh();notice("Yedek geri yüklendi. Önceki veri cihazda kurtarma kopyası olarak saklandı.");}
  }catch(e){notice("Yükleme başarısız: "+e.message);}finally{input.value="";input.disabled=false;mode.disabled=false;backupBusy=false;}};

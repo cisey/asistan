@@ -1,3 +1,4 @@
+import {MAX_DRIVE_BACKUP,checkEnvelope,parseBackup} from "./secure-backup.js?v=1";
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const MAX_PDF = 12 * 1024 * 1024;
 export const TYPES = Object.freeze({traffic:"Trafik sigortası",casco:"Kasko",dask:"DASK",home:"Konut sigortası",phone:"Cep telefonu taahhüdü",internet:"Ev interneti taahhüdü"});
@@ -60,6 +61,15 @@ function documentRecord(f){
      p?.kind!==docKind||!recordKey.test(p.key||"")||!Object.hasOwn(DOCUMENT_TYPES,p.type||""))return null;
   return {id:f.id,key:p.key,type:p.type};
 }
+const backupKind="asistan-backup",pendingBackupKind="asistan-backup-pending";
+const backupFields=fields+",createdTime,size";
+function backupRecord(f,kind){
+  const size=Number(f?.size),created=f?.createdTime,revision=f?.appProperties?.rev;
+  if(!f||!ID.test(f.id||"")||f.ownedByMe!==true||f.shared!==false||f.trashed!==false||f.mimeType!=="application/json"||
+     f.appProperties?.kind!==kind||!ID.test(revision||"")||!Number.isInteger(size)||size<1||size>MAX_DRIVE_BACKUP||
+     typeof created!=="string"||!Number.isFinite(Date.parse(created)))return null;
+  return {id:f.id,size,created,revision};
+}
 export class DriveError extends Error {
   constructor(status){super(status===401?"Google oturumu sona erdi. Yeniden bağlan.":status===403?"Google erişim izni vermedi veya kullanım sınırı doldu.":status===404?"Dosya bulunamadı veya erişim izni yok.":"Google Drive işlemi tamamlanamadı. Sonucu listeyi yenileyerek kontrol et.");this.status=status;}
 }
@@ -98,12 +108,12 @@ export class PrivateDrive {
   #token;
   constructor(token){if(!token)throw Error("Google Drive’a bağlan.");this.#token=token;}
   clear(){this.#token="";}
-  async #request(base,path,query={},init={}){
+  async #request(base,path,query={},init={},raw=false){
     if(!this.#token)throw new DriveError(401);
     const u=new URL(path,base);u.search=new URLSearchParams(query);
     const r=await fetch(u,{...init,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(30000),headers:{...init.headers,Authorization:"Bearer "+this.#token}});
     if(!r.ok)throw new DriveError(r.status);
-    return r.json();
+    return raw?r:r.json();
   }
   async account(){
     const {user}=await this.#request(drive,"about",{fields:"user(emailAddress)"});
@@ -112,10 +122,10 @@ export class PrivateDrive {
   }
   async list(){return (await this.#listKind(prop,record)).sort((a,b)=>a.date.localeCompare(b.date));}
   async documents(){return this.#listKind(docKind,documentRecord);}
-  async #listKind(kind,parse){
+  async #listKind(kind,parse,requestedFields=fields){
     const items=[],seen=new Set();let pageToken="";
     do{
-      const r=await this.#request(drive,"files",{q:`trashed = false and 'me' in owners and appProperties has { key='kind' and value='${kind}' }`,spaces:"drive",corpora:"user",pageSize:100,fields:"nextPageToken,files("+fields+")",...(pageToken?{pageToken}:{})});
+      const r=await this.#request(drive,"files",{q:`trashed = false and 'me' in owners and appProperties has { key='kind' and value='${kind}' }`,spaces:"drive",corpora:"user",pageSize:100,fields:"nextPageToken,files("+requestedFields+")",...(pageToken?{pageToken}:{})});
       if(!Array.isArray(r.files))throw Error("Drive listesi doğrulanamadı.");
       for(const f of r.files){const item=parse(f);if(item)items.push(item);}
       pageToken=r.nextPageToken||"";
@@ -134,6 +144,53 @@ export class PrivateDrive {
     const result=record(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));
     if(!result)throw Error("Drive kaydının özel olduğu doğrulanamadı; Drive paylaşım ayarını kontrol et.");
     return result;
+  }
+  async backups(){
+    return (await this.#listKind(backupKind,f=>backupRecord(f,backupKind),backupFields)).sort((a,b)=>Date.parse(b.created)-Date.parse(a.created));
+  }
+  async #backupMetadata(id,kind){
+    if(!ID.test(id))throw Error("Geçersiz Drive yedeği.");
+    const item=backupRecord(await this.#request(drive,"files/"+encodeURIComponent(id),{fields:backupFields}),kind);
+    if(!item)throw Error("Bu dosyanın sana ait özel bir yedek olduğu doğrulanamadı.");
+    return item;
+  }
+  async #backupText(item){
+    const reply=await this.#request(drive,"files/"+encodeURIComponent(item.id),{alt:"media"},{},true);
+    const reader=reply.body?.getReader();
+    if(!reader)throw Error("Drive yedeği okunamadı.");
+    let length=0;const utf8=new TextDecoder("utf-8",{fatal:true});let text="";
+    try{
+      while(true){
+        const {done,value}=await reader.read();if(done)break;
+        length+=value.length;
+        if(length>item.size||length>MAX_DRIVE_BACKUP){await reader.cancel();throw Error("Drive yedeğinin boyutu eşleşmedi.");}
+        text+=utf8.decode(value,{stream:true});
+      }
+      if(length!==item.size)throw Error("Drive yedeği eksik indirildi.");
+      return text+utf8.decode();
+    }finally{reader.releaseLock();}
+  }
+  async readBackup(id){
+    const item=await this.#backupMetadata(id,backupKind),payload=await this.#backupText(item);
+    return {item,payload};
+  }
+  async saveBackup(payload){
+    const size=new TextEncoder().encode(payload).length;
+    if(size>MAX_DRIVE_BACKUP)throw Error("Bu yedek Drive için 4,9 MB sınırını aşıyor. Yedek ekranından şifreli dosya olarak indir.");
+    checkEnvelope(parseBackup(payload));
+    const rev=crypto.randomUUID(),boundary="asistan-"+crypto.randomUUID();
+    const name="Asistan-sifreli-yedek-"+new Date().toISOString().slice(0,19).replaceAll(":","-")+".asistan.json";
+    const meta={name,mimeType:"application/json",appProperties:{kind:pendingBackupKind,rev}};
+    const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,payload,`\r\n--${boundary}--\r\n`]);
+    const created=backupRecord(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields:backupFields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}),pendingBackupKind);
+    if(!created||created.size!==size||created.revision!==rev)throw Error("Yeni yedek özel olarak doğrulanamadı. Önceki yedeklere dokunulmadı.");
+    const checked=await this.#backupMetadata(created.id,pendingBackupKind);
+    if(checked.revision!==rev||checked.size!==size||await this.#backupText(checked)!==payload)throw Error("Drive’dan geri okunan dosya yüklenen yedekle uyuşmuyor. Önceki yedeklere dokunulmadı.");
+    const promoted=backupRecord(await this.#request(drive,"files/"+encodeURIComponent(created.id),{fields:backupFields},{
+      method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{kind:backupKind,rev}})
+    }),backupKind);
+    if(!promoted||promoted.id!==created.id||promoted.revision!==rev||promoted.size!==size)throw Error("Yedeğin son durumu doğrulanamadı. Listeyi yenile.");
+    return promoted;
   }
   async saveDocument({type,key,file}){
     if(!Object.hasOwn(DOCUMENT_TYPES,type)||!recordKey.test(key))throw Error("Önce yerel bir poliçe veya taahhüt seç.");
