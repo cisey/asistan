@@ -1,4 +1,4 @@
-# Asistan 1.2
+# Asistan 1.2.1
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 

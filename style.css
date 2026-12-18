@@ -53,7 +53,7 @@ p{margin:4px 0}
 .actions button{min-height:40px;font-size:12px;padding:4px 7px}
 .danger{color:var(--danger)}
 label{gap:3px;margin:6px 0;font-size:13px}
-input,select,textarea{min-height:40px;padding:7px 9px;font-size:14px}
+input,select,textarea{min-height:40px;padding:7px 9px;font-size:16px}
 input[type=checkbox]{min-height:20px}
 details.card,.report,.filter{margin:7px 0}
 .filter{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px;align-items:end}
@@ -89,3 +89,5 @@ dialog .heading{margin:0}
 .tire-card{margin:7px 0}.tire-card h3,.tire-card p{margin:0 0 5px}.tire-card p{overflow-wrap:anywhere}.tire-card .tire-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:5px}.tire-actions button{font-size:13px;min-height:40px}.tire-history{margin-top:7px}.tire-history summary{padding:7px 0;cursor:pointer}.tire-entry{padding:7px 0;border-top:1px solid var(--line);min-width:0}
 
 .car-shortcuts{display:flex;gap:6px;flex-wrap:wrap}.car-shortcuts button{flex:1 1 130px;width:auto;min-height:44px}.calendar-draft{margin-top:6px}.calendar-draft summary{display:flex;align-items:center;cursor:pointer;min-height:44px;color:var(--accent);font-weight:650}.calendar-draft summary::before{content:"›";margin-right:6px}.calendar-draft[open] summary::before{transform:rotate(90deg)}.calendar-name{display:flex;align-items:center;gap:8px;min-height:44px}.calendar-name input{width:auto}.calendar-draft .atlas-link{display:inline-flex;align-items:center;min-height:44px}
+
+.top-controls{position:sticky;top:0;z-index:2;background:var(--bg)}.top-controls nav{position:static}.top-controls #notice{margin:0 auto;padding:6px 16px;border-bottom:1px solid var(--line);background:var(--active);font-weight:600;overflow-wrap:anywhere}.filter-disclosure{padding:0 10px}.filter-disclosure>summary{min-height:44px;line-height:34px}.filter-disclosure>.filter{margin:3px 0 10px}

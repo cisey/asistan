@@ -70,3 +70,5 @@ Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı 
 - **1.2:** Ev’de yerel Poliçe ve taahhüt; Ana sayfa hatırlatmaları ve JSON yedeğiyle çalışır. İsteğe bağlı tutar, ödenmiş gider sayılmaz. Araç ekranında seçili aracın Lastikler bölümüne kısayol var.
 - Takvim bağlantısı yalnızca kullanıcı tıklarsa tüm gün taslağı açar. Varsayılan olarak ad, not ve tutarı göndermez; kısa ad ayrıca seçilebilir. Takvim kaydı ve bildirim kullanıcı tarafından ayarlanır.
 - Tarih, tutar ve hatırlatmalarda asıl kayıt Araç/Ev’dir; trafik ve kasko Araç’ta kalır. Yenilemeler’in gelecekteki rolü özel PDF saklama ve tarih okuma yardımıdır. Google ayarı kapalı; gerçek hesap ve ikinci hesapla erişim reddi doğrulanmadan hassas PDF kullanılmaz.
+
+**1.2.1:** Araç ve Ev filtreleri kapalı başlar; etkin filtre varsa başlık belirtir. Görüntülenen tarihler gün.ay.yıl biçimindedir (yedek ve veri biçimi değişmedi). Form alanları 16 px, işlem bildirimleri üst menünün altındadır.

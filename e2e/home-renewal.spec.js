@@ -14,7 +14,7 @@ test("360px: yerel taahhüt hatırlatmaya ve JSON yedeğine girer; Takvim adı s
  await expect(page.locator("#notice")).toHaveText("Kaydedildi.");
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
  const entry=page.locator(".card").filter({hasText:"Örnek ikinci hat"});
- await expect(entry).toContainText("2027-12-31");
+ await expect(entry).toContainText("31.12.2027");
  await entry.getByText("Takvim’e ekle",{exact:true}).click();
  const link=entry.getByRole("link",{name:"Google Takvim taslağını aç"});
  const params=async()=>new URL(await link.getAttribute("href")).searchParams;
@@ -35,6 +35,8 @@ test("360px: yerel taahhüt hatırlatmaya ve JSON yedeğine girer; Takvim adı s
   await other.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles(file);
   await expect(other.locator("#notice")).toContainText("1 kayıt eklendi");
   await other.getByRole("button",{name:"Ev",exact:true}).click();
+  await expect(other.getByLabel("Kayıt türü")).toBeHidden();
+  await other.getByText("Filtrele / Ara",{exact:true}).click();
   await other.getByLabel("Kayıt türü").selectOption("homeRenewal");
   const card=other.locator(".record-homeRenewal").filter({hasText:"Örnek ikinci hat"});
   await expect(card).toContainText("400");await expect(card).toContainText("Örnek not");

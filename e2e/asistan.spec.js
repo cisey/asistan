@@ -58,10 +58,10 @@ test("subscription payment is persisted and next due is clamped",async({page})=>
  page.once("dialog",d=>d.accept());
  await page.getByRole("button",{name:"Ödeme kaydet"}).click();
  await expect(page.locator("#notice")).toContainText("Ödeme kaydedildi");
- await expect(page.getByText(/Sonraki ödeme tarihi: 2027-02-28/)).toBeVisible();
- await expect(page.getByText(/Ödenen vade: 2027-01-31/)).toBeVisible();
+ await expect(page.getByText(/Sonraki ödeme tarihi: 28\.02\.2027/)).toBeVisible();
+ await expect(page.getByText(/Ödenen vade: 31\.01\.2027/)).toBeVisible();
  await page.reload();
- await expect(page.getByText(/Ödenen vade: 2027-01-31/)).toBeVisible();
+ await expect(page.getByText(/Ödenen vade: 31\.01\.2027/)).toBeVisible();
 });
 
 test("document attachment survives reload, download and filters",async({page})=>{
@@ -80,6 +80,7 @@ test("document attachment survives reload, download and filters",async({page})=>
  const pending=page.waitForEvent("download");
  await page.getByRole("button",{name:"Belge indir"}).click();
  expect((await pending).suggestedFilename()).toBe("fatura.pdf");
+ await page.getByText("Filtrele / Ara",{exact:true}).click();
  await page.getByLabel("Ara",{exact:true}).fill("su");
  await expect(page.getByRole("heading",{name:"Elektrik",exact:true})).toHaveCount(0);
  await page.getByRole("button",{name:"Filtreleri temizle"}).click();
@@ -138,7 +139,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 1.2",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 1.2.1",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
@@ -271,13 +272,13 @@ test("undo latest subscription payment restores due atomically and older payment
  await page.goto("/#house");await page.getByRole("button",{name:"+ Abonelik ekle",exact:true}).click();
  const dialog=page.locator("#editor");await dialog.getByLabel("Abonelik adı").fill("İnternet");await dialog.getByLabel("Ödeme tutarı (TL)").fill("500");await dialog.getByLabel("Sonraki ödeme tarihi").fill("2027-01-31");await dialog.getByRole("button",{name:"Kaydet"}).click();
  const accept=d=>d.accept();page.on("dialog",accept);
- await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-02-28/)).toBeVisible();
- await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-03-31/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 28\.02\.2027/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödeme kaydet",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 31\.03\.2027/)).toBeVisible();
  await expect(page.getByRole("button",{name:"Ödemeyi geri al",exact:true})).toHaveCount(1);
- await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-02-28/)).toBeVisible();
- await expect(page.getByText(/Ödenen vade: 2027-02-28/)).toHaveCount(0);
- await page.reload();await expect(page.getByText(/Ödenen vade: 2027-01-31/)).toBeVisible();
- await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 2027-01-31/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 28\.02\.2027/)).toBeVisible();
+ await expect(page.getByText(/Ödenen vade: 28\.02\.2027/)).toHaveCount(0);
+ await page.reload();await expect(page.getByText(/Ödenen vade: 31\.01\.2027/)).toBeVisible();
+ await page.getByRole("button",{name:"Ödemeyi geri al",exact:true}).click();await expect(page.getByText(/Sonraki ödeme tarihi: 31\.01\.2027/)).toBeVisible();
  await expect(page.getByRole("button",{name:"Ödemeyi geri al",exact:true})).toHaveCount(0);page.off("dialog",accept);
 });
 
