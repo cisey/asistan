@@ -1,0 +1,20 @@
+#workspace[hidden], #disconnect[hidden] {display:none}
+#workspace {display:grid;gap:.75rem;margin-top:.75rem}
+#renewal-form {display:grid;gap:.5rem}
+#renewal-form label {font-weight:600}
+#renewal-form input[type=file] {max-width:100%}
+.confirm-date {display:flex;align-items:center;gap:.5rem}
+.renewal-row {padding:.7rem 0;border-top:1px solid var(--line,#70817d);display:grid;gap:.4rem}
+.renewal-row h3 {margin:0}
+.renewal-row .actions {flex-wrap:wrap}
+.renewal-row a {display:inline-block;padding:.4rem}
+#account,#renewal-status {overflow-wrap:anywhere}
+#demo[hidden], #demo-form[hidden], #demo-connection[hidden], .offer[hidden], #archive-panel[hidden] {display:none}
+#demo-form:not([hidden]), #edit-form, .offer:not([hidden]) {display:grid;gap:.5rem}
+#demo-form {margin-top:.65rem}
+#archive-panel {margin-top:.75rem}
+#archive-summary {cursor:pointer}
+.renewal-row h4,.renewal-row p {margin:0}
+.renewal-row .timing {font-weight:650}
+.timing-late {text-decoration:underline}
+#renewal-editor {width:min(92vw,32rem)}

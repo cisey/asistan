@@ -1,12 +1,13 @@
-# Asistan 1.0
+# Asistan 1.1
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
-🌐 **Canlı site:** [https://cisey.github.io/asistan/](https://cisey.github.io/asistan/)
+🌐 **Canlı site:** [https://cisey.pages.dev/](https://cisey.pages.dev/)
 
 Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar arası otomatik eşitleme yoktur. Düzenli JSON yedeği alın.
 
 - [Geliştirme durumu ve devir notları](DEVIR.md)
+- [Yenilemeler: önizleme, kurulum ve kabul](YENILEMELER-KURULUM.md)
 - [Yol haritası](ROADMAP.md)
 
 ## Kullanım
@@ -19,7 +20,7 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme. Uygulama
 [MIT](LICENSE). Bu sürümde dış projelerden kaynak kod alınmamıştır.
 
 ## Gizlilik ve kurtarma
-Aynı cisey.github.io origin'indeki diğer sayfalar tarayıcı depolamasına erişebilir; /asistan/ güvenlik sınırı değildir. Hassas belge saklamayın. Ayrı origin önerilir. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).
+Yerel kayıtlar site adresine ve tarayıcıya bağlıdır. Yeni adrese geçerken eski adresten JSON yedeği alıp yeni adreste geri yükleyin. Yerel yedek şifrelenmez; hassas evrak saklamayın. Yerel tek kurtarma kopyası harici yedek yerine geçmez. [Denetim takip tablosu](AUDIT_TRACKER.md).
 
 Yeni abonelik ödemeleri, abonelik değişmediyse en son ödemeden başlayarak geri alınabilir. Eski ödeme kayıtları otomatik geri alınamaz.
 

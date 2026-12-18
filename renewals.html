@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Yenilemeler · Asistan</title><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=18"><link rel="stylesheet" href="./renewals.css"></head>
+<body><header><a class="brand" href="./#home">← Asistan</a><button id="theme" aria-label="Temayı değiştir">◐ Tema</button></header>
+<main><h1>Yenilemeler</h1><p>Poliçeleri ve taahhütleri takip et. PDF’ler yalnızca seçtiğin Google Drive hesabına kaydedilir.</p>
+<section id="demo-connection" class="card" aria-labelledby="connection"><h2 id="connection">Google Drive</h2><p id="account"></p><div class="actions"><button type="button" id="connect">Google Drive’a bağlan</button><button type="button" id="disconnect" hidden>Bağlantıyı kes</button></div></section>
+<section id="demo" class="card" aria-labelledby="demo-title" hidden>
+<h2 id="demo-title">Güvenli deneme</h2><p>Google bağlantısı henüz hazır değil. Burada yalnız örnek veriler kullanılır; kendi belgen yüklenmez, hiçbir bilgi kaydedilmez.</p>
+<ul><li id="demo-phone"></li><li id="demo-internet"></li></ul>
+<button type="button" id="demo-read">Örnek kasko PDF’sini oku</button>
+<form id="demo-form" hidden><label for="demo-date">Örnek bitiş tarihi</label><input id="demo-date" type="date" required>
+<label class="confirm-date"><input id="demo-confirm" type="checkbox" required> Örnek tarihi kontrol ettim.</label><button id="demo-save" type="submit">Deneme kaydı oluştur</button></form>
+<p id="demo-status" role="status"></p><p id="demo-result" role="status"></p>
+</section>
+<section id="workspace" hidden>
+<form id="renewal-form" class="card" aria-labelledby="new-renewal">
+<h2 id="new-renewal">Yeni kayıt</h2>
+<label for="renewal-type">Tür</label><select id="renewal-type" required></select>
+<label for="renewal-label">Kısa ad (isteğe bağlı)</label><input id="renewal-label" maxlength="25" placeholder="Örn. Eşimin hattı" autocomplete="off">
+<fieldset id="renewal-offer" class="offer" hidden><legend>Taahhüt ayrıntıları (isteğe bağlı)</legend>
+<label for="renewal-operator">Operatör</label><input id="renewal-operator" maxlength="25" autocomplete="off">
+<label for="renewal-plan">Paket / tarife</label><input id="renewal-plan" maxlength="25" autocomplete="off">
+<label for="renewal-fee">Aylık ücret (TL)</label><input id="renewal-fee" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></fieldset>
+<label for="renewal-pdf">PDF (isteğe bağlı, en çok 12 MiB)</label><input id="renewal-pdf" type="file" accept=".pdf,application/pdf"><p id="file-note" role="status">PDF’nin metni cihazında okunur. Taranmış belgede tarihi elle girebilirsin.</p>
+<label for="renewal-end">Bitiş tarihi</label><input id="renewal-end" type="date" min="2000-01-01" max="2099-12-31" required>
+<label class="confirm-date"><input id="renewal-confirm" type="checkbox" required> Bitiş tarihini kontrol ettim.</label>
+<button id="renewal-save" type="submit" class="primary">Özel Drive kaydı oluştur</button></form>
+<section class="card" aria-labelledby="saved-title"><div class="heading"><h2 id="saved-title">Kayıtlar</h2><button type="button" id="reload-records">Yenile</button></div><p>Takvim bağlantısı yeni etkinlik ekranını açar. Kaydetmeden hatırlatma oluşmaz; bildirim ayarını Takvim’de kontrol et.</p><div id="renewal-list"></div><details id="archive-panel" hidden><summary id="archive-summary">Arşiv</summary><div id="archived-list"></div></details></section>
+</section>
+<p id="renewal-status" role="status" aria-live="polite"></p></main><footer>PDF ve yenileme kayıtları yerel yedeğe dahil değildir. Google Drive’da dosyayı paylaşmadığın sürece hesabına özeldir.</footer>
+<dialog id="renewal-editor" aria-labelledby="edit-title"><form id="edit-form">
+<div class="heading"><h2 id="edit-title">Yenilemeyi düzenle</h2><button type="button" id="close-edit" aria-label="Düzenlemeyi kapat">×</button></div>
+<label for="edit-type">Tür</label><select id="edit-type" required></select>
+<label for="edit-label">Kısa ad (isteğe bağlı)</label><input id="edit-label" maxlength="25" autocomplete="off">
+<fieldset id="edit-offer" class="offer" hidden><legend>Taahhüt ayrıntıları (isteğe bağlı)</legend>
+<label for="edit-operator">Operatör</label><input id="edit-operator" maxlength="25" autocomplete="off">
+<label for="edit-plan">Paket / tarife</label><input id="edit-plan" maxlength="25" autocomplete="off">
+<label for="edit-fee">Aylık ücret (TL)</label><input id="edit-fee" type="text" inputmode="decimal" maxlength="9" autocomplete="off"></fieldset>
+<label for="edit-date">Bitiş tarihi</label><input id="edit-date" type="date" min="2000-01-01" max="2099-12-31" required>
+<p>Bu işlem Drive’daki PDF’yi değiştirmez.</p>
+<p id="edit-status" role="status"></p>
+<button id="edit-save" type="submit" class="primary">Değişiklikleri kaydet</button>
+</form></dialog>
+<script type="module" src="./renewals.js"></script></body></html>

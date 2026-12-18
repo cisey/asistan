@@ -84,3 +84,6 @@ dialog .heading{margin:0}
 .backup-card{display:grid;gap:7px;margin:8px 0}.backup-card p{margin:0}.backup-card button{min-height:42px}
 
 #emptyConfirm .actions{margin-top:10px;justify-content:flex-end}#emptyConfirm .danger{border-color:var(--danger)}
+
+.renewal-entry{display:block;margin:0 0 .75rem;font-weight:650;text-decoration:none}
+.tire-card{margin:7px 0}.tire-card h3,.tire-card p{margin:0 0 5px}.tire-card p{overflow-wrap:anywhere}.tire-card .tire-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:5px}.tire-actions button{font-size:13px;min-height:40px}.tire-history{margin-top:7px}.tire-history summary{padding:7px 0;cursor:pointer}.tire-entry{padding:7px 0;border-top:1px solid var(--line);min-width:0}
