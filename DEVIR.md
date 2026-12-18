@@ -64,3 +64,9 @@ Hedefli bağımsız kabul (v0.16): 56/56 Node, 21/21 Chromium, 10/10 canlı dosy
 
 ## Alt bilgi bağlantıları
 Ana proje sayfası bağlantısı alt bilgiye eklendi. Mevcut depo bağlantısı ve README’deki canlı uygulama adresi korundu. Daha önce kurulmuş uygulamaların yeni alt bilgiyi alabilmesi için yalnızca PWA kabuk önbelleğinin anahtarı yenilendi; uygulama sürümü ve verileri değişmedi.
+
+## 19 Aralık 2026 — 1.1.1 ve 1.2
+- **1.1.1:** PWA’nın çevrimdışı dosya listesi ile uygulama ve veritabanı modüllerinin sürümleri eşitlendi. İlk kurulum güncelleme sayılmaz. Kayıt formu yeni işleme başlarken eski durum mesajını temizler; veritabanı işlemleri değişmedi.
+- **1.2:** Ev’de yerel Poliçe ve taahhüt; Ana sayfa hatırlatmaları ve JSON yedeğiyle çalışır. İsteğe bağlı tutar, ödenmiş gider sayılmaz. Araç ekranında seçili aracın Lastikler bölümüne kısayol var.
+- Takvim bağlantısı yalnızca kullanıcı tıklarsa tüm gün taslağı açar. Varsayılan olarak ad, not ve tutarı göndermez; kısa ad ayrıca seçilebilir. Takvim kaydı ve bildirim kullanıcı tarafından ayarlanır.
+- Tarih, tutar ve hatırlatmalarda asıl kayıt Araç/Ev’dir; trafik ve kasko Araç’ta kalır. Yenilemeler’in gelecekteki rolü özel PDF saklama ve tarih okuma yardımıdır. Google ayarı kapalı; gerçek hesap ve ikinci hesapla erişim reddi doğrulanmadan hassas PDF kullanılmaz.

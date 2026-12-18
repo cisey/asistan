@@ -1,4 +1,4 @@
-export const choices={tireAction:[["purchase","Satın alma"],["fit","Takma"]],official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
+export const choices={homeRenewal:[["dask","DASK"],["home","Konut sigortası"],["mobile","Cep telefonu taahhüdü"],["internet","Ev interneti taahhüdü"],["other","Diğer"]],tireAction:[["purchase","Satın alma"],["fit","Takma"]],official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
 export const tireActionLabel=action=>choices.tireAction.find(([id])=>id===action)?.[1];
 export function tireHistory(records,vehicle,category){
  const history=records.filter(r=>r.type==="tire"&&r.vehicle===vehicle&&r.category===category).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
@@ -12,6 +12,7 @@ service:{title:"Araç bakımı",fields:[["vehicle","Araç","vehicle",1],["name",
 carExpense:{title:"Araç gideri",fields:[["vehicle","Araç","vehicle",1],["name","Gider adı","text",1],["date","Tarih","date",1],["amount","Tutar (TL)","number",1],["due","Yenileme / son tarih","date"]]},
 bill:{title:"Fatura",fields:[["name","Fatura türü","text",1],["date","Fatura tarihi","date",1],["amount","Tutar (TL)","number",1],["due","Son ödeme tarihi","date"],["paid","Ödendi","checkbox"]]},
 subscription:{title:"Abonelik",fields:[["name","Abonelik adı","text",1],["amount","Ödeme tutarı (TL)","number",1],["due","Sonraki ödeme tarihi","date",1],["cycle","Ödeme sıklığı","cycle",1],["anchor","Ödeme günü (1–31, isteğe bağlı)","number"]]},
+homeRenewal:{title:"Poliçe ve taahhüt",fields:[["category","Tür","homeRenewal",1],["name","Kısa ad","text",1],["due","Bitiş tarihi","date",1],["amount","Tutar (TL, isteğe bağlı)","number"],["detail","Not (isteğe bağlı)","text"]]},
 item:{title:"Ev eşyası",fields:[["name","Eşya adı","text",1],["detail","Marka / model / seri numarası","text"],["date","Alış tarihi","date"],["amount","Alış fiyatı (TL)","number"],["due","Garanti bitişi","date"]]},
 official:{title:"Muayene, sigorta ve MTV",fields:[["vehicle","Araç","vehicle",1],["category","İşlem türü","official",1],["date","İşlem tarihi","date",1],["amount","Tutar (TL)","number"],["due","Son tarih / yenileme","date"],["name","Açıklama","text"]]},
 tire:{title:"Lastik geçmişi",fields:[["vehicle","Araç","vehicle",1],["category","Lastik türü","tire",1],["name","Marka / model / işlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["tireAction","Lastik işlemi","tireAction"]]},
@@ -93,6 +94,17 @@ export function paySubscription(s,date){
  return {payment,next:{...s,anchor,due:nextDue(s.due,s.cycle,anchor)}};
 }
 export function latestKm(records,id){return records.reduce((max,r)=>r.id===id||r.vehicle===id?Math.max(max,r.odometer||0):max,0);}
+export function reminderCalendarUrl(r,includeName=false){
+ if(!validDate(r?.due)||!Object.hasOwn(types,r.type))return null;
+ const start=new Date(r.due);start.setUTCDate(start.getUTCDate()+1);
+ const next=start.toISOString().slice(0,10);if(!validDate(next))return null;
+ const category=choices[r.type]?.find(([id])=>id===r.category)?.[1];
+ const label=category||types[r.type].title;
+ const name=includeName&&typeof r.name==="string"?r.name.trim().slice(0,80):"";
+ const url=new URL("https://calendar.google.com/calendar/render");
+ url.search=new URLSearchParams({action:"TEMPLATE",text:"Hatırlatma: "+label+(name?" · "+name:""),dates:[r.due,next].map(s=>s.replaceAll("-","")).join("/")});
+ return url.href;
+}
 export function reminders(records,date=today()){
  const groups=new Map(),others=[];
  for(const r of records){
