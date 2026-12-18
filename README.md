@@ -7,6 +7,7 @@ Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. 
 Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar arası otomatik eşitleme yoktur. Düzenli JSON yedeği alın.
 
 - [Geliştirme durumu ve devir notları](DEVIR.md)
+- [Yenilemeler: önizleme, kurulum ve kabul](YENILEMELER-KURULUM.md)
 - [Yol haritası](ROADMAP.md)
 
 ## Kullanım

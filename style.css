@@ -84,3 +84,5 @@ dialog .heading{margin:0}
 .backup-card{display:grid;gap:7px;margin:8px 0}.backup-card p{margin:0}.backup-card button{min-height:42px}
 
 #emptyConfirm .actions{margin-top:10px;justify-content:flex-end}#emptyConfirm .danger{border-color:var(--danger)}
+
+.renewal-entry{display:block;margin:0 0 .75rem;font-weight:650;text-decoration:none}

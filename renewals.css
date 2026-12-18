@@ -1,0 +1,11 @@
+#workspace[hidden], #disconnect[hidden] {display:none}
+#workspace {display:grid;gap:.75rem;margin-top:.75rem}
+#renewal-form {display:grid;gap:.5rem}
+#renewal-form label {font-weight:600}
+#renewal-form input[type=file] {max-width:100%}
+.confirm-date {display:flex;align-items:center;gap:.5rem}
+.renewal-row {padding:.7rem 0;border-top:1px solid var(--line,#70817d);display:grid;gap:.4rem}
+.renewal-row h3 {margin:0}
+.renewal-row .actions {flex-wrap:wrap}
+.renewal-row a {display:inline-block;padding:.4rem}
+#account,#renewal-status {overflow-wrap:anywhere}
