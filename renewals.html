@@ -2,9 +2,10 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Yenilemeler · Asistan</title><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=18"><link rel="stylesheet" href="./renewals.css"></head>
+<title>Yenilemeler · Asistan</title><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=21"><link rel="stylesheet" href="./renewals.css"></head>
 <body><header><a class="brand" href="./#home">← Asistan</a><button id="theme" aria-label="Temayı değiştir">◐ Tema</button></header>
 <main><h1>Yenilemeler</h1><p>Poliçeleri ve taahhütleri takip et. PDF’ler yalnızca seçtiğin Google Drive hesabına kaydedilir.</p>
+<section id="pilot-intro" class="card" hidden><h2>Google Drive bağlantı denemesi</h2><p>Yalnız Asistan’ın oluşturduğu sahte PDF kullanılabilir. Kendi belgelerini bu aşamada yükleyemezsin. Tarih ve hatırlatmalar Araç ve Ev’de kalır.</p></section>
 <section id="demo-connection" class="card" aria-labelledby="connection"><h2 id="connection">Google Drive</h2><p id="account"></p><div class="actions"><button type="button" id="connect">Google Drive’a bağlan</button><button type="button" id="disconnect" hidden>Bağlantıyı kes</button></div></section>
 <section id="demo" class="card" aria-labelledby="demo-title" hidden>
 <h2 id="demo-title">Güvenli deneme</h2><p>Google bağlantısı henüz hazır değil. Burada yalnız örnek veriler kullanılır; kendi belgen yüklenmez, hiçbir bilgi kaydedilmez.</p>
@@ -14,6 +15,7 @@
 <label class="confirm-date"><input id="demo-confirm" type="checkbox" required> Örnek tarihi kontrol ettim.</label><button id="demo-save" type="submit">Deneme kaydı oluştur</button></form>
 <p id="demo-status" role="status"></p><p id="demo-result" role="status"></p>
 </section>
+<section id="pilot-workspace" class="card" hidden><h2>Örnek PDF</h2><p>Bu işlem bağlı Drive hesabında kişisel bilgi içermeyen bir deneme dosyası oluşturur.</p><button type="button" id="pilot-save" disabled>Örnek PDF’yi Drive’a kaydet</button><div id="pilot-record"></div></section>
 <section id="workspace" hidden>
 <form id="renewal-form" class="card" aria-labelledby="new-renewal">
 <h2 id="new-renewal">Yeni kayıt</h2>
@@ -29,7 +31,7 @@
 <button id="renewal-save" type="submit" class="primary">Özel Drive kaydı oluştur</button></form>
 <section class="card" aria-labelledby="saved-title"><div class="heading"><h2 id="saved-title">Kayıtlar</h2><button type="button" id="reload-records">Yenile</button></div><p>Takvim bağlantısı yeni etkinlik ekranını açar. Kaydetmeden hatırlatma oluşmaz; bildirim ayarını Takvim’de kontrol et.</p><div id="renewal-list"></div><details id="archive-panel" hidden><summary id="archive-summary">Arşiv</summary><div id="archived-list"></div></details></section>
 </section>
-<p id="renewal-status" role="status" aria-live="polite"></p></main><footer>PDF ve yenileme kayıtları yerel yedeğe dahil değildir. Google Drive’da dosyayı paylaşmadığın sürece hesabına özeldir.</footer>
+<p id="renewal-status" role="status" aria-live="polite"></p></main><footer id="renewal-footer">Drive dosyaları yerel yedeğe dahil değildir. Gerçek belge eklemeden önce hesap ve paylaşım kontrolleri yapılmalıdır.</footer>
 <dialog id="renewal-editor" aria-labelledby="edit-title"><form id="edit-form">
 <div class="heading"><h2 id="edit-title">Yenilemeyi düzenle</h2><button type="button" id="close-edit" aria-label="Düzenlemeyi kapat">×</button></div>
 <label for="edit-type">Tür</label><select id="edit-type" required></select>
@@ -43,4 +45,4 @@
 <p id="edit-status" role="status"></p>
 <button id="edit-save" type="submit" class="primary">Değişiklikleri kaydet</button>
 </form></dialog>
-<script type="module" src="./renewals.js"></script></body></html>
+<script type="module" src="./renewals.js?v=2"></script></body></html>

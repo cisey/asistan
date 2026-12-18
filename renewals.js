@@ -1,7 +1,7 @@
-import { OAUTH } from "./renewal-config.js";
-import { DRIVE_SCOPE, TYPES, PrivateDrive, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js";
-import {readPDFDate} from "./pdf-date.js";
-import {initDemo} from "./renewal-demo.js";
+import { OAUTH } from "./renewal-config.js?v=2";
+import { DRIVE_SCOPE, TYPES, PrivateDrive, addDays, localDate, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js?v=2";
+import {readPDFDate} from "./pdf-date.js?v=2";
+import {initDemo,samplePDF} from "./renewal-demo.js?v=2";
 const $=id=>document.getElementById(id);
 const status=message=>{$("renewal-status").textContent=message;};
 const el=(name,text)=>{const n=document.createElement(name);if(text)n.textContent=text;return n;};
@@ -13,13 +13,20 @@ function offer(prefix){$(prefix+"-offer").hidden=!isCommitment($(prefix+"-type")
 function fields(prefix){return {operator:$(prefix+"-operator").value,plan:$(prefix+"-plan").value,fee:$(prefix+"-fee").value};}
 type.onchange=()=>offer("renewal");editType.onchange=()=>offer("edit");
 const configReady=Boolean(isSecureContext && location.origin===OAUTH.origin && /^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(OAUTH.clientId));
+const pilot=OAUTH.acceptanceOnly!==false;
+const sampleLabel="Asistan OAuth denemesi";
+if(configReady&&pilot){$("pilot-intro").hidden=false;$("workspace").hidden=true;}
 let drive, expires, session=0, listEpoch=0, extraction=0, saving=false, client;
 $("theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("asistan-theme",n);}catch{}};
 try{document.documentElement.dataset.theme=localStorage.getItem("asistan-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch{}
 function logout(message){
   const pendingWrite=saving||editingBusy||archiveBusy;archiveBusy=false;
-  session++;extraction++;clearTimeout(expires);drive?.clear();drive=undefined;saving=false;automaticDate="";$("renewal-save").disabled=false;edit.close();editForm.reset();editing=undefined;editingBusy=false;editSave.disabled=false;
-  $("workspace").hidden=true;$("renewal-list").replaceChildren();$("archived-list").replaceChildren();$("archive-panel").hidden=true;form.reset();offer("renewal");$("file-note").textContent="PDF’nin metni cihazında okunur.";
+  session++;extraction++;clearTimeout(expires);drive?.clear();drive=undefined;saving=false;automaticDate="";form.querySelector("[type=submit]").disabled=false;edit.close();editForm.reset();editing=undefined;editingBusy=false;editSave.disabled=false;
+  if(pilot){
+    $("pilot-workspace").hidden=true;$("pilot-save").disabled=true;$("pilot-record").replaceChildren();
+  }else{
+    $("workspace").hidden=true;$("renewal-list").replaceChildren();$("archived-list").replaceChildren();$("archive-panel").hidden=true;form.reset();offer("renewal");$("file-note").textContent="PDF’nin metni cihazında okunur.";
+  }
   $("disconnect").hidden=true;$("connect").disabled=!client;$("account").textContent="Bağlı Google hesabı yok.";status(message+(pendingWrite?" Devam eden işlem tamamlanmış olabilir; aynı hesapla bağlanıp Drive listesini kontrol et.":""));
 }
 function handle(error,gen){if(gen!==session)return;if(error?.status===401)logout(error.message);else status(error.message||"İşlem tamamlanamadı.");}
@@ -95,6 +102,44 @@ editForm.onsubmit=async e=>{
   }catch(e){if(gen===session){if(e.status===401)logout(e.message);else $("edit-status").textContent=e.message;}}
   finally{if(gen===session){editingBusy=false;editSave.disabled=false;}}
 };
+async function pilotList(){
+  const conn=drive,gen=session,target=$("pilot-record"),save=$("pilot-save");
+  save.disabled=true;target.replaceChildren(el("p","Örnek kayıt aranıyor…"));
+  try{
+    const rows=await conn.list();if(gen!==session)return;
+    const sample=rows.find(item=>item.hasPDF&&item.label===sampleLabel);
+    target.replaceChildren();
+    if(!sample){save.disabled=false;return;}
+    const open=el("button","Örnek PDF bağlantısını doğrula");open.type="button";
+    open.onclick=async()=>{
+      open.disabled=true;
+      try{
+        const href=await conn.open(sample.id);if(gen!==session)return;
+        const link=el("a","Örnek PDF’yi Drive’da aç");link.href=href;link.target="_blank";link.rel="noopener noreferrer";
+        open.replaceWith(link);link.focus();
+      }catch(error){handle(error,gen);}
+      finally{open.disabled=false;}
+    };
+    target.append(el("p","Örnek PDF özel bir Drive kaydı olarak bulundu."),open);
+  }catch(error){if(gen===session){target.replaceChildren();handle(error,gen);}}
+}
+$("pilot-save").onclick=async()=>{
+  const conn=drive,gen=session,button=$("pilot-save");
+  if(!pilot||!conn||saving||button.disabled)return;
+  saving=true;button.disabled=true;status("Sahte PDF hazırlanıyor…");
+  try{
+    const pdf=samplePDF(addDays(localDate(),30));
+    const suggested=await readPDFDate(pdf,()=>gen===session);
+    if(gen!==session)return;
+    if(!suggested)throw Error("Örnek PDF’nin tarihi doğrulanamadı.");
+    await conn.save({type:"casco",date:suggested,label:sampleLabel,file:pdf,sample:true});
+    if(gen!==session)return;
+    status("Örnek PDF Drive’a kaydedildi.");await pilotList();
+  }catch(error){
+    handle(error,gen);
+    if(gen===session)$("pilot-record").replaceChildren(el("p","Yeniden denemeden önce bağlantıyı kesip geri bağlanarak Drive listesini kontrol et."));
+  }finally{if(gen===session)saving=false;}
+};
 function installGoogle(){
   if(!configReady){$("workspace").remove();edit.remove();initDemo();return;}
   $("account").textContent="Google bağlantısı hazırlanıyor…";
@@ -106,7 +151,7 @@ function installGoogle(){
         client_id:OAUTH.clientId,scope:DRIVE_SCOPE,include_granted_scopes:false,
         error_callback:()=>{logout("Giriş penceresi kapanmış veya engellenmiş. Tekrar deneyebilirsin.");},
         callback:async response=>{
-          if(response.error||!response.access_token||!window.google.accounts.oauth2.hasGrantedAllScopes(response,DRIVE_SCOPE)){logout("Drive izni verilmedi.");return;}
+          if(response.error||!response.access_token||!window.google.accounts.oauth2.hasGrantedAllScopes(response,DRIVE_SCOPE)){logout(response.error==="client_user_mismatch"?"Bu bağlantıyı yalnızca Google projesini oluşturan hesap kullanabilir.":"Drive izni verilmedi.");return;}
           const conn=new PrivateDrive(response.access_token),gen=++session;drive=conn;
           try{
             const email=await conn.account();if(gen!==session){conn.clear();return;}
@@ -114,7 +159,9 @@ function installGoogle(){
             if(!Number.isFinite(ttl)||ttl<=0)throw Error("Google oturumu doğrulanamadı.");
             expires=setTimeout(()=>{if(gen===session)logout("Google oturumu sona erdi. Yeniden bağlan.");},Math.min(ttl,3600)*1000);
             $("account").textContent="Bağlı hesap: "+email;
-            $("disconnect").hidden=false;$("workspace").hidden=false;status("Dosya eklemeden önce hesabı kontrol et.");await list();
+            $("disconnect").hidden=false;
+            if(pilot){$("pilot-workspace").hidden=false;status("Bağlı hesabı kontrol et. Yalnız örnek PDF kullanılabilir.");await pilotList();}
+            else{$("workspace").hidden=false;status("Dosya eklemeden önce hesabı kontrol et.");await list();}
           }catch(e){if(gen===session)logout(e.message);}
         }
       });
@@ -145,7 +192,7 @@ file.addEventListener("change",async()=>{
   }catch{if(job===extraction)note.textContent="PDF metni okunamadı. Tarihi elle gir.";}
 });
 form.addEventListener("submit",async event=>{
-  event.preventDefault();const conn=drive,gen=session;if(!conn||saving||!confirmed.checked||!dateValid(date.value))return;
+  event.preventDefault();const conn=drive,gen=session;if(pilot||!conn||saving||!confirmed.checked||!dateValid(date.value))return;
   saving=true;const b=$("renewal-save");b.disabled=true;status("Özel Drive kaydı oluşturuluyor…");
   try{
     await conn.save({type:type.value,date:date.value,label:label.value,...fields("renewal"),file:file.files[0]});
@@ -154,4 +201,6 @@ form.addEventListener("submit",async event=>{
   }catch(e){handle(e,gen);}
   finally{if(gen===session){saving=false;b.disabled=false;}}
 });
-offer("renewal");installGoogle();
+offer("renewal");
+if(configReady&&pilot){$("workspace").remove();edit.remove();}
+installGoogle();

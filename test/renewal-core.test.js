@@ -47,3 +47,10 @@ test('Drive senkron düzenlemede eski sürüm üzerine yazılmaz ve arşiv geri 
   assert.equal(archived.feeKurus,54990);
   assert.equal((await drive.archive(archived,false)).archived,false);
 });
+
+test("Ortak başlangıç/bitiş başlığı ve yan yana tarihlerde tahmin edilmez",()=>{
+  assert.equal(proposedDate("Başlangıç / Bitiş Tarihi: 18.12.2025 18.12.2026"),"");
+  assert.equal(proposedDate("Başlangıç tarihi ve Bitiş Tarihi: 18.12.2025"),"");
+  assert.equal(proposedDate("Bitiş tarihi: 18.12.2025 – 18.12.2026"),"");
+  assert.equal(proposedDate("Başlangıç Tarihi: 18.12.2025 Bitiş Tarihi: 18.12.2026"),"2026-12-18");
+});

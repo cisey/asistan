@@ -35,3 +35,6 @@ PDF metni yerelde okunur; en çok ilk sekiz sayfada açıkça etiketlenmiş tek 
 PDF.js dosyaları npm `pdfjs-dist@6.5.438` paketinin `build/pdf.min.mjs` ve `build/pdf.worker.min.mjs` dağıtımlarıdır. Aynı siteden yüklenir, PDF üçüncü taraf işleme servisine gitmez. Apache-2.0 metni `vendor/PDFJS-LICENSE`; proje MIT lisansı bu bağımlılığa uygulanmaz.
 
 [Google Identity Services](https://developers.google.com/identity/oauth2/web/guides/use-token-model) · [Drive yetki kapsamları](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
+
+## Kişisel hesap kabulü — 19 Aralık 2026
+Bu adayda bağlantı yalnız `https://cisey.pages.dev` üzerinde ve `acceptanceOnly:true` ile çalışır. Yenilemeler’de kendi dosyanı seçemezsin. Düğme yalnız uygulamanın ürettiği, gerçek veri içermeyen PDF’yi okur ve açıkça tıklarsan Drive’a deneme dosyası yazar. Başka cihazda aynı hesapla yeniden bağlanınca aynı örnek bulunmalı. Drive bağlantısını kontrol et, paylaşımın **Kısıtlı** olduğunu gör ve izin verilmemiş başka bir hesapta doğrudan PDF bağlantısının reddedildiğini doğrula. Paylaşım açma. Yalnız gerçek hesap kabulünden ve tek kayıt kaynağı akışından sonra kullanıcı PDF seçimi değerlendirilecek.

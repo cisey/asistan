@@ -1,7 +1,7 @@
-import { addDays,dateValid,localDate } from "./renewal-core.js";
-import { readPDFDate } from "./pdf-date.js";
+import { addDays,dateValid,localDate } from "./renewal-core.js?v=2";
+import { readPDFDate } from "./pdf-date.js?v=2";
 const $=id=>document.getElementById(id);
-function samplePDF(end){
+export function samplePDF(end){
   const text=end.split("-").reverse().join(".");
   const stream="BT /F1 12 Tf 72 690 Td (ORNEK KASKO - GERCEK BELGE DEGIL) Tj 0 -24 Td (Bitis Tarihi: "+text+") Tj ET";
   let s="%PDF-1.4\n";const offsets=[];

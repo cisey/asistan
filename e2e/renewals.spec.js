@@ -11,11 +11,11 @@ const pdf=(description="Policy Bitis Tarihi: 18.03.2027")=>{
   s+="xref\n0 6\n0000000000 65535 f \n"+offsets.slice(1).map(x=>String(x).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${p}\n%%EOF\n`;
   return Buffer.from(s);
 };
-async function fakeSite(context,identity,db){
+async function fakeSite(context,identity,db,acceptanceOnly=false){
   const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript",".png":"image/png"};
   await context.route(fixture+"/**",async route=>{
     const url=new URL(route.request().url());let pathname=url.pathname==="/"?"/index.html":url.pathname;
-    if(pathname==="/renewal-config.js"&&identity!=="demo")return route.fulfill({contentType:"text/javascript",body:`export const OAUTH={clientId:"fake-client.apps.googleusercontent.com",origin:"${fixture}"}`});
+    if(pathname==="/renewal-config.js"&&identity!=="demo")return route.fulfill({contentType:"text/javascript",body:`export const OAUTH={clientId:"fake-client.apps.googleusercontent.com",origin:"${fixture}",acceptanceOnly:${acceptanceOnly}}`});
     if(pathname==="/sw.js")return route.fulfill({status:404});
     try{const body=await readFile(path.join(process.cwd(),pathname.slice(1)));return route.fulfill({body,contentType:mime[path.extname(pathname)]||"application/octet-stream"});}
     catch{return route.fulfill({status:404});}
@@ -34,6 +34,7 @@ async function fakeSite(context,identity,db){
       const data=r.request().postData();
       const json=JSON.parse(data.split("\r\n\r\n")[1].split("\r\n")[0]);
       expect(data.includes("%PDF-1.4")).toBe(true);
+      if(acceptanceOnly){expect(json.name).toMatch(/^Asistan deneme - /);expect(data).toContain("GERCEK BELGE DEGIL");}
       const item={id:"example_pdf",ownedByMe:true,shared:false,mimeType:json.mimeType,appProperties:json.appProperties};
       db[identity].push(item);
       return r.fulfill({json:item});
@@ -129,4 +130,30 @@ test("blank configuration permits the built-in demo only, with no Google request
     await expect(page.getByText(/Yalnız bu ekran için/)).toHaveCount(0);
     expect(requests).toHaveLength(0);
   }finally{await ctx.close();}
+});
+
+test("Gerçek bağlantı adayı yalnız yerleşik sahte PDF alır ve tekrar açar",async({browser})=>{
+  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:360,height:800}});
+  const db={first:[]};
+  try{
+    await fakeSite(context,"first",db,true);
+    const page=await context.newPage();
+    await page.goto(fixture+"/renewals.html");
+    await expect(page.getByRole("heading",{name:"Google Drive bağlantı denemesi"})).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
+    await expect(page.getByText("Bağlı hesap: first@example.test")).toBeVisible();
+    expect(db.first).toHaveLength(0);
+    await page.getByRole("button",{name:"Örnek PDF’yi Drive’a kaydet"}).click();
+    await expect(page.getByText("Örnek PDF özel bir Drive kaydı olarak bulundu.")).toBeVisible();
+    expect(db.first).toHaveLength(1);
+    await expect(page.getByRole("button",{name:"Örnek PDF’yi Drive’a kaydet"})).toBeDisabled();
+    await page.getByRole("button",{name:"Örnek PDF bağlantısını doğrula"}).click();
+    await expect(page.getByRole("link",{name:"Örnek PDF’yi Drive’da aç"})).toHaveAttribute("href","https://drive.google.com/file/d/example_pdf/view");
+    await page.getByRole("button",{name:"Bağlantıyı kes"}).click();
+    await expect(page.getByRole("link",{name:"Örnek PDF’yi Drive’da aç"})).toHaveCount(0);
+    await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
+    await expect(page.getByText("Örnek PDF özel bir Drive kaydı olarak bulundu.")).toBeVisible();
+    expect(db.first).toHaveLength(1);
+  }finally{await context.close();}
 });

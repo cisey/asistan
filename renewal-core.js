@@ -6,14 +6,20 @@ export function dateValid(s) {
   if(!/^20\d{2}-\d\d-\d\d$/.test(s)) return false;
   const d=new Date(s+"T00:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s;
 }
+const DATE_AT_START=/^\s*[:：-]?\s*(?:(20\d\d)[./-](\d{1,2})[./-](\d{1,2})|(\d{1,2})[./-](\d{1,2})[./-](20\d\d))(?!\d)/u;
+const SHARED_DATE_LABEL=/ba[sş]lang[ıi][cç](?:\s+tarihi)?(?:\s*(?:[/|&,–—-]|ve|ile))*\s*$/u;
 export function proposedDate(text) {
   const input = String(text).normalize("NFC").toLocaleLowerCase("tr-TR").replace(/\s+/gu," ").slice(0,300000);
   const found = new Set();
   for(const label of input.matchAll(LABELS)) {
+    const start=input.slice(Math.max(0,label.index-64),label.index);
+    if(SHARED_DATE_LABEL.test(start))return "";
     const after=input.slice(label.index+label[0].length);
-    // Only an explicitly labelled, immediately following date is trusted as a suggestion.
-    const m=/^\s*[:：-]?\s*(?:(20\d\d)[./-](\d{1,2})[./-](\d{1,2})|(\d{1,2})[./-](\d{1,2})[./-](20\d\d))(?!\d)/u.exec(after);
+    // Only an explicitly labelled, single date is suggested.
+    const m=DATE_AT_START.exec(after);
     if(!m) continue;
+    const tail=after.slice(m[0].length).replace(/^\s*(?:[\/|;,–—-]|ve\b|ile\b)?\s*/u,"");
+    if(DATE_AT_START.test(tail))return "";
     const p=n=>n.padStart(2,"0");
     const value=m[1]?`${m[1]}-${p(m[2])}-${p(m[3])}`:`${m[6]}-${p(m[5])}-${p(m[4])}`;
     if(dateValid(value)) found.add(value);
@@ -103,11 +109,11 @@ export class PrivateDrive {
     }while(pageToken);
     return items.sort((a,b)=>a.date.localeCompare(b.date));
   }
-  async save({type,date,label="",operator="",plan="",fee,file}){
+  async save({type,date,label="",operator="",plan="",fee,file,sample=false}){
     const attrs=newProperties({type,date,label,operator,plan,fee});
     if(file)await checkPdf(file);
     const mime=file?"application/pdf":"application/json";
-    const meta={name:TYPES[type]+" "+date+(file?".pdf":".json"),mimeType:mime,appProperties:attrs};
+    const meta={name:(sample?"Asistan deneme - ":"")+TYPES[type]+" "+date+(file?".pdf":".json"),mimeType:mime,appProperties:attrs};
     const boundary="asistan-"+crypto.randomUUID();
     const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,file||"{}",`\r\n--${boundary}--\r\n`]);
     const result=record(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));
