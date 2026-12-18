@@ -32,5 +32,9 @@ test("360px: yazlık ve kışlık setlerin tarihleri ve takma ücretleri ayrı k
  await summer.getByText("Geçmiş (3)",{exact:true}).click();
  await expect(summer).toContainText("750");await expect(summer).toContainText("950");
  await expect(summer).not.toContainText("800");
+ await expect(summer.getByText(/01\.05\.2026.*750/)).toBeVisible();
+ await expect(summer.getByText(/01\.05\.2027.*950/)).toBeVisible();
+ await winter.getByText("Geçmiş (2)",{exact:true}).click();
+ await expect(winter.getByText(/02\.11\.2026.*800/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
