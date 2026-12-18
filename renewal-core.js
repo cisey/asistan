@@ -40,15 +40,40 @@ const ID=/^[a-zA-Z0-9_-]{6,160}$/;
 const drive="https://www.googleapis.com/drive/v3/";
 const uploads="https://www.googleapis.com/upload/drive/v3/";
 const prop="asistan-renewal";
-const fields="id,mimeType,ownedByMe,shared,appProperties";
+const fields="id,mimeType,ownedByMe,shared,trashed,appProperties";
 export class DriveError extends Error {
   constructor(status){super(status===401?"Google oturumu sona erdi. Yeniden bağlan.":status===403?"Google erişim izni vermedi veya kullanım sınırı doldu.":status===404?"Dosya bulunamadı veya erişim izni yok.":"Google Drive işlemi tamamlanamadı. Sonucu listeyi yenileyerek kontrol et.");this.status=status;}
 }
 function record(file){
   const p=file?.appProperties;
-  if(!file||!ID.test(file.id||"")||file.ownedByMe!==true||file.shared!==false||(file.mimeType!=="application/pdf"&&file.mimeType!=="application/json")||
+  if(!file||!ID.test(file.id||"")||file.ownedByMe!==true||file.shared!==false||file.trashed===true||(file.mimeType!=="application/pdf"&&file.mimeType!=="application/json")||
      p?.kind!==prop||!Object.hasOwn(TYPES,p.type||"")||!dateValid(p.end))return null;
-  return {id:file.id,hasPDF:file.mimeType==="application/pdf",type:p.type,date:p.end,label:typeof p.label==="string"?p.label.slice(0,35):""};
+  const offer=isCommitment(p.type);
+  return {id:file.id,hasPDF:file.mimeType==="application/pdf",type:p.type,date:p.end,label:readText(p.label),operator:offer?readText(p.operator):"",plan:offer?readText(p.plan):"",feeKurus:offer&&/^\d{1,8}$/.test(p.fee||"")?Number(p.fee):null,archived:p.archived==="1",revision:typeof p.rev==="string"?p.rev:""};
+}
+export function isCommitment(type){return type==="phone"||type==="internet";}
+function readText(value){return typeof value==="string"?Array.from(value.normalize("NFC").trim()).slice(0,25).join(""):"";}
+export function monthlyFee(value){
+  const text=String(value??"").trim().replace(",",".");
+  if(!text)return null;
+  const m=/^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text);
+  if(!m)throw Error("Aylık ücreti geçerli bir TL tutarı olarak yaz.");
+  return Number(m[1])*100+Number((m[2]||"").padEnd(2,"0"));
+}
+export function localDate(now=new Date()){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+  const byType=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return byType.year+"-"+byType.month+"-"+byType.day;
+}
+export function renewalTiming(date,today=localDate()){
+  if(!dateValid(date)||!dateValid(today))throw Error("Tarih geçersiz.");
+  const days=(Date.parse(date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000;
+  return {days,group:days<0?"late":days<=30?"soon":"later",label:days<0?(-days)+" gün geçti":days===0?"Bugün bitiyor":days+" gün kaldı"};
+}
+function newProperties({type,date,label="",operator="",plan="",fee},archived=false){
+  if(!Object.hasOwn(TYPES,type)||!dateValid(date))throw Error("Tür ve bitiş tarihi gerekli.");
+  const offer=isCommitment(type), feeKurus=offer?monthlyFee(fee):null;
+  return {kind:prop,type,end:date,label:readText(label),operator:offer?readText(operator):"",plan:offer?readText(plan):"",fee:feeKurus===null?"":String(feeKurus),archived:archived?"1":"0",rev:crypto.randomUUID()};
 }
 export class PrivateDrive {
   #token;
@@ -78,22 +103,45 @@ export class PrivateDrive {
     }while(pageToken);
     return items.sort((a,b)=>a.date.localeCompare(b.date));
   }
-  async save({type,date,label="",file}){
-    if(!Object.hasOwn(TYPES,type)||!dateValid(date))throw Error("Tür ve bitiş tarihi gerekli.");
+  async save({type,date,label="",operator="",plan="",fee,file}){
+    const attrs=newProperties({type,date,label,operator,plan,fee});
     if(file)await checkPdf(file);
-    const note=Array.from(String(label).trim().slice(0,35)).slice(0,30).join("");
     const mime=file?"application/pdf":"application/json";
-    const meta={name:TYPES[type]+" "+date+(file?".pdf":".json"),mimeType:mime,appProperties:{kind:prop,type,end:date,label:note}};
+    const meta={name:TYPES[type]+" "+date+(file?".pdf":".json"),mimeType:mime,appProperties:attrs};
     const boundary="asistan-"+crypto.randomUUID();
     const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,file||"{}",`\r\n--${boundary}--\r\n`]);
     const result=record(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));
     if(!result)throw Error("Drive kaydının özel olduğu doğrulanamadı; Drive paylaşım ayarını kontrol et.");
     return result;
   }
-  async open(id){
+  async #owned(id){
     if(!ID.test(id))throw Error("Geçersiz dosya.");
     const item=record(await this.#request(drive,"files/"+encodeURIComponent(id),{fields}));
-    if(!item?.hasPDF)throw Error("Bu PDF’nin sana ait özel bir dosya olduğu doğrulanamadı.");
+    if(!item)throw Error("Bu kayıt sana ait özel bir dosya olarak doğrulanamadı.");
+    return item;
+  }
+  async #change(expected, getPatch){
+    const current=await this.#owned(expected.id);
+    if(JSON.stringify(current)!==JSON.stringify(expected))throw Error("Kayıt değişmiş. Önce listeyi yenile; eski bilgi üzerine yazılmadı.");
+    const patch=getPatch(current);
+    const saved=record(await this.#request(drive,"files/"+encodeURIComponent(current.id),{fields},{
+      method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)
+    }));
+    if(!saved)throw Error("Özel Drive kaydı doğrulanamadı. Listeyi yenile.");
+    return saved;
+  }
+  async edit(expected,values){
+    return this.#change(expected,old=>{
+      if(old.archived)throw Error("Önce kaydı arşivden çıkar.");
+      const appProperties=newProperties(values);
+      return {name:TYPES[values.type]+" "+values.date+(old.hasPDF?".pdf":".json"),appProperties};
+    });
+  }
+  async archive(expected, archived){
+    return this.#change(expected,()=>({appProperties:{archived:archived?"1":"0",rev:crypto.randomUUID()}}));
+  }
+  async open(id){
+    if(!(await this.#owned(id)).hasPDF)throw Error("Bu kayıtta PDF yok.");
     return "https://drive.google.com/file/d/"+id+"/view";
   }
 }

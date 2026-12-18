@@ -9,3 +9,12 @@
 .renewal-row .actions {flex-wrap:wrap}
 .renewal-row a {display:inline-block;padding:.4rem}
 #account,#renewal-status {overflow-wrap:anywhere}
+#demo[hidden], #demo-form[hidden], #demo-connection[hidden], .offer[hidden], #archive-panel[hidden] {display:none}
+#demo-form:not([hidden]), #edit-form, .offer:not([hidden]) {display:grid;gap:.5rem}
+#demo-form {margin-top:.65rem}
+#archive-panel {margin-top:.75rem}
+#archive-summary {cursor:pointer}
+.renewal-row h4,.renewal-row p {margin:0}
+.renewal-row .timing {font-weight:650}
+.timing-late {text-decoration:underline}
+#renewal-editor {width:min(92vw,32rem)}
