@@ -47,6 +47,18 @@ const drive="https://www.googleapis.com/drive/v3/";
 const uploads="https://www.googleapis.com/upload/drive/v3/";
 const prop="asistan-renewal";
 const fields="id,mimeType,ownedByMe,shared,trashed,appProperties";
+const docKind="asistan-document";
+const recordKey=/^[a-f0-9]{64}$/;
+export async function documentKey(id){
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("asistan-document:"+id)));
+  return Array.from(digest,n=>n.toString(16).padStart(2,"0")).join("");
+}
+function documentRecord(f){
+  const p=f?.appProperties;
+  if(!f||!ID.test(f.id||"")||f.ownedByMe!==true||f.shared!==false||f.trashed===true||f.mimeType!=="application/pdf"||
+     p?.kind!==docKind||!recordKey.test(p.key||"")||!Object.hasOwn(TYPES,p.type||""))return null;
+  return {id:f.id,key:p.key,type:p.type};
+}
 export class DriveError extends Error {
   constructor(status){super(status===401?"Google oturumu sona erdi. Yeniden bağlan.":status===403?"Google erişim izni vermedi veya kullanım sınırı doldu.":status===404?"Dosya bulunamadı veya erişim izni yok.":"Google Drive işlemi tamamlanamadı. Sonucu listeyi yenileyerek kontrol et.");this.status=status;}
 }
@@ -97,17 +109,19 @@ export class PrivateDrive {
     if(typeof user?.emailAddress!=="string"||!user.emailAddress.includes("@"))throw Error("Google hesabı doğrulanamadı.");
     return user.emailAddress;
   }
-  async list(){
+  async list(){return (await this.#listKind(prop,record)).sort((a,b)=>a.date.localeCompare(b.date));}
+  async documents(){return this.#listKind(docKind,documentRecord);}
+  async #listKind(kind,parse){
     const items=[],seen=new Set();let pageToken="";
     do{
-      const r=await this.#request(drive,"files",{q:`trashed = false and 'me' in owners and appProperties has { key='kind' and value='${prop}' }`,spaces:"drive",corpora:"user",pageSize:100,fields:"nextPageToken,files("+fields+")",...(pageToken?{pageToken}:{})});
+      const r=await this.#request(drive,"files",{q:`trashed = false and 'me' in owners and appProperties has { key='kind' and value='${kind}' }`,spaces:"drive",corpora:"user",pageSize:100,fields:"nextPageToken,files("+fields+")",...(pageToken?{pageToken}:{})});
       if(!Array.isArray(r.files))throw Error("Drive listesi doğrulanamadı.");
-      for(const f of r.files){const item=record(f);if(item)items.push(item);}
+      for(const f of r.files){const item=parse(f);if(item)items.push(item);}
       pageToken=r.nextPageToken||"";
       if(pageToken&&(typeof pageToken!=="string"||seen.has(pageToken)||seen.size>=100))throw Error("Drive listesi tamamlanamadı.");
       if(pageToken)seen.add(pageToken);
     }while(pageToken);
-    return items.sort((a,b)=>a.date.localeCompare(b.date));
+    return items;
   }
   async save({type,date,label="",operator="",plan="",fee,file,sample=false}){
     const attrs=newProperties({type,date,label,operator,plan,fee});
@@ -119,6 +133,22 @@ export class PrivateDrive {
     const result=record(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));
     if(!result)throw Error("Drive kaydının özel olduğu doğrulanamadı; Drive paylaşım ayarını kontrol et.");
     return result;
+  }
+  async saveDocument({type,key,file}){
+    if(!Object.hasOwn(TYPES,type)||!recordKey.test(key))throw Error("Önce yerel bir poliçe veya taahhüt seç.");
+    await checkPdf(file);
+    const meta={name:"Asistan - "+TYPES[type]+" - "+crypto.randomUUID().slice(0,8)+".pdf",mimeType:"application/pdf",appProperties:{kind:docKind,type,key}};
+    const boundary="asistan-"+crypto.randomUUID();
+    const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`,file,`\r\n--${boundary}--\r\n`]);
+    const item=documentRecord(await this.#request(uploads,"files",{uploadType:"multipart",ignoreDefaultVisibility:"true",fields},{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body}));
+    if(!item)throw Error("Drive dosyasının kısıtlı paylaşımı doğrulanamadı. Drive’da paylaşımı kontrol et.");
+    return item;
+  }
+  async openDocument(id){
+    if(!ID.test(id))throw Error("Geçersiz dosya.");
+    const item=documentRecord(await this.#request(drive,"files/"+encodeURIComponent(id),{fields}));
+    if(!item)throw Error("Bu dosyanın sana ait, özel bir PDF olduğu doğrulanamadı.");
+    return "https://drive.google.com/file/d/"+id+"/view";
   }
   async #owned(id){
     if(!ID.test(id))throw Error("Geçersiz dosya.");

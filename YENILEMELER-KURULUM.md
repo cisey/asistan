@@ -1,6 +1,6 @@
 # Asistan Yenilemeler önizlemesi
 
-**Bu dal yayına alınmadı.** Kesin ve ayrı site adresi seçilmeden, OAuth ve gerçek hesap kabulü bitmeden gerçek poliçe kullanmayın. Google seçicisi tek kullanıcılık test için yapılandırılır. Ek ücret, Cloud Billing, üçüncü taraf PDF işleme veya Gmail erişimi yoktur.
+**Canlı adres: https://cisey.pages.dev/renewals.** Aşağıdaki eski önizleme ve örnek kabul adımları tarihçe niteliğindedir. Kesin ve ayrı site adresi seçilmeden, OAuth ve gerçek hesap kabulü bitmeden gerçek poliçe kullanmayın. Google seçicisi tek kullanıcılık test için yapılandırılır. Ek ücret, Cloud Billing, üçüncü taraf PDF işleme veya Gmail erişimi yoktur.
 
 ## Bir kez Google Cloud kurulumu
 
@@ -38,3 +38,6 @@ PDF.js dosyaları npm `pdfjs-dist@6.5.438` paketinin `build/pdf.min.mjs` ve `bui
 
 ## Kişisel hesap kabulü — 19 Aralık 2026
 Bu adayda bağlantı yalnız `https://cisey.pages.dev` üzerinde ve `acceptanceOnly:true` ile çalışır. Yenilemeler’de kendi dosyanı seçemezsin. Düğme yalnız uygulamanın ürettiği, gerçek veri içermeyen PDF’yi okur ve açıkça tıklarsan Drive’a deneme dosyası yazar. Başka cihazda aynı hesapla yeniden bağlanınca aynı örnek bulunmalı. Drive bağlantısını kontrol et, paylaşımın **Kısıtlı** olduğunu gör ve izin verilmemiş başka bir hesapta doğrudan PDF bağlantısının reddedildiğini doğrula. Paylaşım açma. Yalnız gerçek hesap kabulünden ve tek kayıt kaynağı akışından sonra kullanıcı PDF seçimi değerlendirilecek.
+
+## Özel PDF belgeleri (tek kayıt kaynağı)
+Araç’ta trafik/kasko veya Ev’de DASK/konut/telefon/internet kaydı oluştur. Yenilemeler’de aynı Google hesabıyla bağlan, yerel kaydı seç ve PDF’yi yükle. Tutar ve hatırlatmalar yerel kayıtta, belge özel Drive’da kalır. Yerel bitiş tarihini yalnız ayrı düğme ve onayla değiştir. Dosya adı geneldir; yerel etiket, tutar, not ve tarih Drive dosya üstverisine gönderilmez. Aynı hesapla PDF başka cihazda açılır, ancak Araç/Ev verisini otomatik eşitlemez. JSON yedeği PDF’leri içermez.

@@ -16,6 +16,18 @@
 <p id="demo-status" role="status"></p><p id="demo-result" role="status"></p>
 </section>
 <section id="pilot-workspace" class="card" hidden><h2>Örnek PDF</h2><p>Bu işlem bağlı Drive hesabında kişisel bilgi içermeyen bir deneme dosyası oluşturur.</p><button type="button" id="pilot-save" disabled>Örnek PDF’yi Drive’a kaydet</button><div id="pilot-record"></div></section>
+<section id="vault" class="card" hidden><h2>Özel PDF belgeleri</h2>
+<p>Poliçe ve taahhüt tarihleri Araç ve Ev’de kalır. PDF seçtiğinde tarih cihazında incelenir. Dosya ancak “PDF’yi Drive’a kaydet” düğmesine basınca bağlı hesabına gider.</p>
+<p>Önce kaydını <a href="./#car">Araç</a> veya <a href="./#house">Ev</a> bölümünde oluştur.</p>
+<div id="vault-entry">
+<label for="vault-row">Mevcut yerel kayıt</label><select id="vault-row"></select>
+<label for="vault-file">Poliçe PDF’si (en çok 12 MiB)</label><input id="vault-file" type="file" accept=".pdf,application/pdf" disabled>
+<p id="vault-suggestion" role="status"></p>
+<div id="vault-date-entry" hidden><label for="vault-date">Yerel kayda uygulanacak tarih</label><input id="vault-date" type="date" min="2000-01-01" max="2099-12-31"><button type="button" id="vault-apply">Bu tarihi yerel kayda uygula</button></div>
+<button type="button" id="vault-save" class="primary" disabled>PDF’yi Drive’a kaydet</button>
+</div>
+<h3>Drive’daki belgeler</h3><p>Drive başka bir hesapla açılırsa paylaşımı açma; belge sahibinin hesabına geç.</p><div id="vault-list"></div>
+</section>
 <section id="workspace" hidden>
 <form id="renewal-form" class="card" aria-labelledby="new-renewal">
 <h2 id="new-renewal">Yeni kayıt</h2>
@@ -45,4 +57,4 @@
 <p id="edit-status" role="status"></p>
 <button id="edit-save" type="submit" class="primary">Değişiklikleri kaydet</button>
 </form></dialog>
-<script type="module" src="./renewals.js?v=2"></script></body></html>
+<script type="module" src="./renewals.js?v=3"></script></body></html>

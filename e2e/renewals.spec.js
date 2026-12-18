@@ -11,11 +11,11 @@ const pdf=(description="Policy Bitis Tarihi: 18.03.2027")=>{
   s+="xref\n0 6\n0000000000 65535 f \n"+offsets.slice(1).map(x=>String(x).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${p}\n%%EOF\n`;
   return Buffer.from(s);
 };
-async function fakeSite(context,identity,db,acceptanceOnly=false){
+async function fakeSite(context,identity,db,acceptanceOnly=false,documentsOnly=false){
   const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript",".png":"image/png"};
   await context.route(fixture+"/**",async route=>{
     const url=new URL(route.request().url());let pathname=url.pathname==="/"?"/index.html":url.pathname;
-    if(pathname==="/renewal-config.js"&&identity!=="demo")return route.fulfill({contentType:"text/javascript",body:`export const OAUTH={clientId:"fake-client.apps.googleusercontent.com",origin:"${fixture}",acceptanceOnly:${acceptanceOnly}}`});
+    if(pathname==="/renewal-config.js"&&identity!=="demo")return route.fulfill({contentType:"text/javascript",body:`export const OAUTH={clientId:"fake-client.apps.googleusercontent.com",origin:"${fixture}",acceptanceOnly:${acceptanceOnly},documentsOnly:${documentsOnly}}`});
     if(pathname==="/sw.js")return route.fulfill({status:404});
     try{const body=await readFile(path.join(process.cwd(),pathname.slice(1)));return route.fulfill({body,contentType:mime[path.extname(pathname)]||"application/octet-stream"});}
     catch{return route.fulfill({status:404});}
@@ -34,6 +34,7 @@ async function fakeSite(context,identity,db,acceptanceOnly=false){
       const data=r.request().postData();
       const json=JSON.parse(data.split("\r\n\r\n")[1].split("\r\n")[0]);
       expect(data.includes("%PDF-1.4")).toBe(true);
+      if(documentsOnly){expect(Object.keys(json.appProperties).sort()).toEqual(["key","kind","type"]);expect(json.appProperties.kind).toBe("asistan-document");expect(json.name).not.toContain("Örnek hat");}
       if(acceptanceOnly){expect(json.name).toMatch(/^Asistan deneme - /);expect(data).toContain("GERCEK BELGE DEGIL");}
       const item={id:"example_pdf",ownedByMe:true,shared:false,mimeType:json.mimeType,appProperties:json.appProperties};
       db[identity].push(item);
@@ -154,6 +155,45 @@ test("Gerçek bağlantı adayı yalnız yerleşik sahte PDF alır ve tekrar aça
     await expect(page.getByRole("link",{name:"Örnek PDF’yi Drive’da aç"})).toHaveCount(0);
     await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
     await expect(page.getByText("Örnek PDF özel bir Drive kaydı olarak bulundu.")).toBeVisible();
+    expect(db.first).toHaveLength(1);
+  }finally{await context.close();}
+});
+
+test("Gerçek PDF kasası yerel kaydı çoğaltmaz ve yalnız onaylanan tarihi değiştirir",async({browser})=>{
+  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:360,height:800}});
+  const db={first:[]};
+  try{
+    await fakeSite(context,"first",db,false,true);
+    const page=await context.newPage();
+    await page.goto(fixture+"/#house");
+    await page.getByRole("button",{name:"+ Poliçe ve taahhüt"}).click();
+    const modal=page.locator("#editor");
+    await modal.getByRole("combobox",{name:"Tür",exact:true}).selectOption("mobile");
+    await modal.getByRole("textbox",{name:"Kısa ad",exact:true}).fill("Örnek hat");
+    await modal.getByLabel("Bitiş tarihi",{exact:true}).fill("2027-03-01");
+    await modal.getByLabel(/Tutar/).fill("299");
+    await modal.getByRole("button",{name:"Kaydet",exact:true}).click();
+    await expect(page.locator("#notice")).toHaveText("Kaydedildi.");
+    await page.goto(fixture+"/renewals.html");
+    await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
+    await expect(page.getByRole("heading",{name:"Özel PDF belgeleri"})).toBeVisible();
+    await expect(page.getByRole("form",{name:"Yeni kayıt"})).toHaveCount(0);
+    await page.getByRole("combobox",{name:"Mevcut yerel kayıt"}).selectOption({label:"Cep telefonu taahhüdü · Örnek hat"});
+    await page.getByLabel(/Poliçe PDF/).setInputFiles({name:"synthetic.pdf",mimeType:"application/pdf",buffer:pdf()});
+    await expect(page.getByLabel("Yerel kayda uygulanacak tarih")).toHaveValue("2027-03-18");
+    expect(db.first).toHaveLength(0);
+    await page.getByRole("button",{name:"PDF’yi Drive’a kaydet",exact:true}).click();
+    await expect(page.locator("#renewal-status")).toContainText("Yerel tarih otomatik değiştirilmedi.");
+    await expect(page.locator("#vault-list")).toContainText("01.03.2027");
+    expect(db.first).toHaveLength(1);
+    await page.once("dialog",d=>d.accept());
+    await page.getByRole("button",{name:"Bu tarihi yerel kayda uygula"}).click();
+    await expect(page.locator("#vault-list")).toContainText("18.03.2027");
+    await page.getByRole("button",{name:"PDF bağlantısını doğrula",exact:true}).click();
+    await expect(page.getByRole("link",{name:"PDF’yi Drive’da aç",exact:true})).toHaveAttribute("href","https://drive.google.com/file/d/example_pdf/view");
+    await page.goto(fixture+"/#home");
+    const card=page.locator(".card").filter({hasText:"Örnek hat"});
+    await expect(card).toHaveCount(1);await expect(card).toContainText("18.03.2027");
     expect(db.first).toHaveLength(1);
   }finally{await context.close();}
 });

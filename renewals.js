@@ -1,7 +1,8 @@
-import { OAUTH } from "./renewal-config.js?v=2";
-import { DRIVE_SCOPE, TYPES, PrivateDrive, addDays, localDate, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js?v=2";
-import {readPDFDate} from "./pdf-date.js?v=2";
-import {initDemo,samplePDF} from "./renewal-demo.js?v=2";
+import { OAUTH } from "./renewal-config.js?v=3";
+import { DRIVE_SCOPE, TYPES, PrivateDrive, addDays, localDate, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js?v=3";
+import {readPDFDate} from "./pdf-date.js?v=3";
+import {initDemo,samplePDF} from "./renewal-demo.js?v=3";
+import { setupVault } from "./renewal-vault.js?v=3";
 const $=id=>document.getElementById(id);
 const status=message=>{$("renewal-status").textContent=message;};
 const el=(name,text)=>{const n=document.createElement(name);if(text)n.textContent=text;return n;};
@@ -14,15 +15,18 @@ function fields(prefix){return {operator:$(prefix+"-operator").value,plan:$(pref
 type.onchange=()=>offer("renewal");editType.onchange=()=>offer("edit");
 const configReady=Boolean(isSecureContext && location.origin===OAUTH.origin && /^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(OAUTH.clientId));
 const pilot=OAUTH.acceptanceOnly!==false;
+const documentsOnly=OAUTH.documentsOnly===true&&!pilot;
+let vault;
 const sampleLabel="Asistan OAuth denemesi";
 if(configReady&&pilot){$("pilot-intro").hidden=false;$("workspace").hidden=true;}
 let drive, expires, session=0, listEpoch=0, extraction=0, saving=false, client;
 $("theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("asistan-theme",n);}catch{}};
 try{document.documentElement.dataset.theme=localStorage.getItem("asistan-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch{}
 function logout(message){
-  const pendingWrite=saving||editingBusy||archiveBusy;archiveBusy=false;
+  const pendingWrite=saving||editingBusy||archiveBusy||vault?.busy;archiveBusy=false;
   session++;extraction++;clearTimeout(expires);drive?.clear();drive=undefined;saving=false;automaticDate="";form.querySelector("[type=submit]").disabled=false;edit.close();editForm.reset();editing=undefined;editingBusy=false;editSave.disabled=false;
-  if(pilot){
+  if(documentsOnly){vault?.close();}
+  else if(pilot){
     $("pilot-workspace").hidden=true;$("pilot-save").disabled=true;$("pilot-record").replaceChildren();
   }else{
     $("workspace").hidden=true;$("renewal-list").replaceChildren();$("archived-list").replaceChildren();$("archive-panel").hidden=true;form.reset();offer("renewal");$("file-note").textContent="PDF’nin metni cihazında okunur.";
@@ -161,6 +165,7 @@ function installGoogle(){
             $("account").textContent="Bağlı hesap: "+email;
             $("disconnect").hidden=false;
             if(pilot){$("pilot-workspace").hidden=false;status("Bağlı hesabı kontrol et. Yalnız örnek PDF kullanılabilir.");await pilotList();}
+            else if(documentsOnly){status("");await vault.open(conn);}
             else{$("workspace").hidden=false;status("Dosya eklemeden önce hesabı kontrol et.");await list();}
           }catch(e){if(gen===session)logout(e.message);}
         }
@@ -192,7 +197,7 @@ file.addEventListener("change",async()=>{
   }catch{if(job===extraction)note.textContent="PDF metni okunamadı. Tarihi elle gir.";}
 });
 form.addEventListener("submit",async event=>{
-  event.preventDefault();const conn=drive,gen=session;if(pilot||!conn||saving||!confirmed.checked||!dateValid(date.value))return;
+  event.preventDefault();const conn=drive,gen=session;if(pilot||documentsOnly||!conn||saving||!confirmed.checked||!dateValid(date.value))return;
   saving=true;const b=$("renewal-save");b.disabled=true;status("Özel Drive kaydı oluşturuluyor…");
   try{
     await conn.save({type:type.value,date:date.value,label:label.value,...fields("renewal"),file:file.files[0]});
@@ -202,5 +207,7 @@ form.addEventListener("submit",async event=>{
   finally{if(gen===session){saving=false;b.disabled=false;}}
 });
 offer("renewal");
-if(configReady&&pilot){$("workspace").remove();edit.remove();}
+if(configReady&&(pilot||documentsOnly)){$("workspace").remove();edit.remove();}
+if(configReady&&documentsOnly)vault=setupVault({status,handle:error=>handle(error,session)});
+if(!configReady||!documentsOnly)$("vault").remove();
 installGoogle();

@@ -17,7 +17,7 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme.
 - **Ana sayfa → Hatırlatmalar → Takvim’e ekle:** Google Takvim taslağı açar; otomatik kayıt veya bildirim oluşturmaz. Kısa ad yalnız seçilirse aktarılır.
 - **Araç → + Lastik:** Seçili aracın yazlık ve kışlık setlerine gider.
 
-Tarih, tutar ve hatırlatmanın ana kaydı Araç/Ev’dedir; JSON yedeğiyle taşınır. Yenilemeler şimdilik sahte PDF ile denemedir. Gerçek Drive erişimi açıldığında amaç, aynı tarihleri ikinci kez girmek değil, özel PDF’yi saklamak ve tarihi okumaya yardımcı olmaktır.
+Tarih, tutar ve hatırlatmanın ana kaydı Araç/Ev’dedir; JSON yedeğiyle taşınır. Yenilemeler, aynı tarihi ikinci kez girmeden, mevcut bir Araç/Ev kaydına özel Drive PDF’si bağlar. Tarih önerisi tarayıcıda hazırlanır ve ancak ayrıca onaylanırsa yerel kayda yazılır.
 
 Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklayın. Belgeler kayıt başına 1 MiB, toplam veri 5 milyon JSON karakteri ile sınırlıdır.
 
@@ -33,4 +33,4 @@ Yerel kayıtlar site adresine ve tarayıcıya bağlıdır. Yeni adrese geçerken
 Yeni abonelik ödemeleri, abonelik değişmediyse en son ödemeden başlayarak geri alınabilir. Eski ödeme kayıtları otomatik geri alınamaz.
 
 ## Sürüm kabulü
-[Denetim takibi](AUDIT_TRACKER.md) · [Son hedefli kabul talimatı](TARGETED_ACCEPTANCE_REQUEST.md). v0.16 bağımsız hedefli kabulü başarılı; 1.0 hassas olmayan kişisel kayıtlar için kararlı sürüm olarak hazırlanmıştır. Canlı adres ayrı bir origin üzerindedir; hassas PDF için gerçek Google hesabı kabulü tamamlanmadı. [1.0 sürüm notları](RELEASE_NOTES.md). Yeni yayın CI/Pages sonuçları ayrı değerlendirilir.
+[Denetim takibi](AUDIT_TRACKER.md) · [Son hedefli kabul talimatı](TARGETED_ACCEPTANCE_REQUEST.md). v0.16 bağımsız hedefli kabulü başarılı; 1.0 hassas olmayan kişisel kayıtlar için kararlı sürüm olarak hazırlanmıştır. Canlı adres ayrı bir origin üzerindedir. Android’de örnek PDF kendi hesabında açıldı; ikinci hesap hem uygulamaya girişte hem dosya bağlantısında reddedildi. Yeni gerçek PDF ekranı için önce kişisel veri içermeyen bir belgeyle deneme yapın. [1.0 sürüm notları](RELEASE_NOTES.md). Yeni yayın CI/Pages sonuçları ayrı değerlendirilir.

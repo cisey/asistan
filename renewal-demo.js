@@ -1,4 +1,4 @@
-import { addDays,dateValid,localDate } from "./renewal-core.js?v=2";
+import { addDays,dateValid,localDate } from "./renewal-core.js?v=3";
 import { readPDFDate } from "./pdf-date.js?v=2";
 const $=id=>document.getElementById(id);
 export function samplePDF(end){
