@@ -1,4 +1,4 @@
-# Asistan 1.2.1
+# Asistan 1.2.2
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
@@ -11,6 +11,8 @@ Veriler cihazdaki IndexedDB içinde tutulur; GitHub'a gönderilmez. Cihazlar ara
 - [Yol haritası](ROADMAP.md)
 
 ## Kullanım
+[Telefon için kullanım rehberini aç](https://cisey.pages.dev/rehber). Asistan ve Yenilemeler ekranlarının altında da “Kullanım rehberi” bağlantısı bulunur.
+
 Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme.
 
 - **Ev → Poliçe ve taahhüt:** DASK, konut sigortası, cep telefonu ve internet sözleşmelerinin bitişini yerelde kaydedin. Trafik sigortası ve kasko tarihleri Araç’ta kalır.

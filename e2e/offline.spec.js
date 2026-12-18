@@ -35,4 +35,7 @@ test("İlk kurulum güncelleme sayılmaz; HTTP önbelleği olmadan çevrimdış�
  await offline.goto("/#car");
  await expect(offline.getByRole("heading",{name:"Çevrimdışı deneme aracı"})).toBeVisible();
  await expect(offline.getByRole("heading",{name:"Yazlık lastikler"})).toBeVisible();
+ await offline.getByRole("link",{name:"Kullanım rehberi",exact:true}).click();
+ await expect(offline.getByRole("heading",{name:"Kullanım rehberi",exact:true})).toBeVisible();
+ expect(await offline.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
