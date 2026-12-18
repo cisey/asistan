@@ -1,4 +1,9 @@
-export const choices={official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
+export const choices={tireAction:[["purchase","Satın alma"],["fit","Takma"]],official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
+export const tireActionLabel=action=>choices.tireAction.find(([id])=>id===action)?.[1];
+export function tireHistory(records,vehicle,category){
+ const history=records.filter(r=>r.type==="tire"&&r.vehicle===vehicle&&r.category===category).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+ return {purchase:history.find(r=>r.tireAction==="purchase"),fitting:history.find(r=>r.tireAction==="fit"),history};
+}
 export const types={
 vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1]]},
 mileage:{title:"Kilometre kayıtları",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["name","Not","text"]]},
@@ -9,7 +14,7 @@ bill:{title:"Fatura",fields:[["name","Fatura türü","text",1],["date","Fatura t
 subscription:{title:"Abonelik",fields:[["name","Abonelik adı","text",1],["amount","Ödeme tutarı (TL)","number",1],["due","Sonraki ödeme tarihi","date",1],["cycle","Ödeme sıklığı","cycle",1],["anchor","Ödeme günü (1–31, isteğe bağlı)","number"]]},
 item:{title:"Ev eşyası",fields:[["name","Eşya adı","text",1],["detail","Marka / model / seri numarası","text"],["date","Alış tarihi","date"],["amount","Alış fiyatı (TL)","number"],["due","Garanti bitişi","date"]]},
 official:{title:"Muayene, sigorta ve MTV",fields:[["vehicle","Araç","vehicle",1],["category","İşlem türü","official",1],["date","İşlem tarihi","date",1],["amount","Tutar (TL)","number"],["due","Son tarih / yenileme","date"],["name","Açıklama","text"]]},
-tire:{title:"Lastik geçmişi",fields:[["vehicle","Araç","vehicle",1],["category","Lastik türü","tire",1],["name","Marka / model / işlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"]]},
+tire:{title:"Lastik geçmişi",fields:[["vehicle","Araç","vehicle",1],["category","Lastik türü","tire",1],["name","Marka / model / işlem","text",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["amount","Tutar (TL)","number"],["tireAction","Lastik işlemi","tireAction"]]},
 meter:{title:"Sayaç okumaları",fields:[["category","Sayaç türü","meter",1],["name","Sayaç adı","text",1],["date","Okuma tarihi","date",1],["reading","Sayaç değeri","number",1]]},
 payment:{title:"Abonelik ödeme geçmişi",fields:[["name","Abonelik","text",1],["date","Ödeme tarihi","date",1],["amount","Tutar (TL)","number",1],["period","Ödenen vade","date",1]]},
 shopping:{title:"Alışveriş listesi",fields:[["name","İhtiyaç","text",1],["detail","Miktar / not","text"],["paid","Alındı","checkbox"]]},
@@ -19,7 +24,7 @@ export const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!i
 export function validate(r,all=[]){
  if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!r.id.trim()||r.id.length>512||!Object.hasOwn(types,r.type))throw Error("Geçersiz kayıt.");
  for(const [key,label,kind,required] of types[r.type].fields){
- const v=r[key];if(v===undefined||v===null||v===""){if(required)throw Error(label+" zorunlu.");continue;}
+ const v=r[key];if(v===undefined||v===null||v===""){if(required&&!(r.type==="tire"&&r.tireAction&&["name","odometer"].includes(key)))throw Error(label+" zorunlu.");continue;}
  if(kind==="number"&&(typeof v!=="number"||!Number.isFinite(v)||v<0||v>1e12||(key==="liters"&&v<=0)))throw Error(label+" geçersiz.");
  if(kind==="date"&&!validDate(v))throw Error(label+" geçersiz.");
  if(kind==="checkbox"&&typeof v!=="boolean")throw Error(label+" geçersiz.");
@@ -123,7 +128,7 @@ export function checkStorageSize(rows){if(JSON.stringify(rows).length>5000000)th
 export function recordMatches(r,query="",month="",vehicleName=""){
  if(month&&r.date&&!r.date.startsWith(month))return false;
  if(month&&!r.date)return false;
- const hay=[r.name,r.detail,r.date,r.due,r.amount,r.odometer,vehicleName,types[r.type]?.title,choices[types[r.type]?.fields.find(([k])=>k==="category")?.[2]]?.find(([id])=>id===r.category)?.[1]].filter(x=>x!==undefined).join(" ").toLocaleLowerCase("tr-TR");
+ const hay=[r.name,r.detail,r.date,r.due,r.amount,r.odometer,tireActionLabel(r.tireAction),vehicleName,types[r.type]?.title,choices[types[r.type]?.fields.find(([k])=>k==="category")?.[2]]?.find(([id])=>id===r.category)?.[1]].filter(x=>x!==undefined).join(" ").toLocaleLowerCase("tr-TR");
  return query.trim().toLocaleLowerCase("tr-TR").split(/\s+/).every(x=>hay.includes(x));
 }
 export function costBreakdown(records,keys,month){return keys.map(type=>({type,amount:monthly(records,[type],month)}));}
@@ -160,9 +165,9 @@ export function csvCell(value){
  return '"'+s.replaceAll('"','""')+'"';
 }
 export function recordsCsv(records,all=records){
- const header=["Kayıt türü","Ad","Araç","Tarih","Tutar (TL)","Kilometre","Litre","Son tarih","Sonraki bakım km","Kategori","Durum","Tam depo","Dolum sırası","Ödeme sıklığı","Ödenen vade","Sayaç değeri","Not","Belge adı","Kayıt kimliği"];
+ const header=["Kayıt türü","Ad","Araç","Tarih","Tutar (TL)","Kilometre","Litre","Son tarih","Sonraki bakım km","Kategori","Durum","Tam depo","Dolum sırası","Ödeme sıklığı","Ödenen vade","Sayaç değeri","Not","Belge adı","Kayıt kimliği","Lastik işlemi"];
  const vehicleNames=new Map(all.filter(r=>r.type==="vehicle").map(r=>[r.id,r.name]));
- const rows=records.map(r=>{const categoryKind=types[r.type]?.fields.find(([k])=>k==="category")?.[2];return [types[r.type]?.title||r.type,r.name,vehicleNames.get(r.vehicle)||"",r.date,r.amount,r.odometer,r.liters,r.due,r.dueKm,choices[categoryKind]?.find(([id])=>id===r.category)?.[1],typeof r.paid==="boolean"?(r.paid?"Evet":"Hayır"):"",typeof r.full==="boolean"?(r.full?"Evet":"Hayır"):"",r.order,choices.cycle.find(([id])=>id===r.cycle)?.[1],r.period,r.reading,r.detail,r.attachment?.name,r.id];});
+ const rows=records.map(r=>{const categoryKind=types[r.type]?.fields.find(([k])=>k==="category")?.[2];return [types[r.type]?.title||r.type,r.name,vehicleNames.get(r.vehicle)||"",r.date,r.amount,r.odometer,r.liters,r.due,r.dueKm,choices[categoryKind]?.find(([id])=>id===r.category)?.[1],typeof r.paid==="boolean"?(r.paid?"Evet":"Hayır"):"",typeof r.full==="boolean"?(r.full?"Evet":"Hayır"):"",r.order,choices.cycle.find(([id])=>id===r.cycle)?.[1],r.period,r.reading,r.detail,r.attachment?.name,r.id,tireActionLabel(r.tireAction)];});
  return "\uFEFF"+[header,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n")+"\r\n";
 }
 export function latestFuelPrice(records,vehicle){
