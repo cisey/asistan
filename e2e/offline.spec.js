@@ -5,6 +5,21 @@ test("İlk kurulum güncelleme sayılmaz; HTTP önbelleği olmadan çevrimdış�
  await expect(page.getByRole("heading",{name:"Kişisel Asistan"})).toBeVisible();
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>navigator.serviceWorker.controller||new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",()=>resolve(true),{once:true}))).then(()=>true));
  await expect(page.locator("#updateState")).not.toContainText("Yeni sürüm hazır");
+ const missing=await page.evaluate(async()=>{
+  const visited=new Set(),missing=[];
+  async function check(url){
+   if(visited.has(url))return;visited.add(url);
+   const cached=await caches.match(url);
+   if(!cached){missing.push(url);return;}
+   const code=await cached.text();
+   for(const match of code.matchAll(/from\s*["'](\.\/[^"']+)["']/g)){
+    await check(new URL(match[1],url).href);
+   }
+  }
+  await check(document.querySelector('script[type="module"]').src);
+  return missing;
+ });
+ expect(missing).toEqual([]);
  await page.getByRole("button",{name:"Araç",exact:true}).click();
  await page.getByRole("button",{name:"+ Ekle",exact:true}).click();
  const dialog=page.locator("#editor");
