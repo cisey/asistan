@@ -1,12 +1,14 @@
-import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=5";
-import {readPDFDate} from "./pdf-date.js?v=4";
+import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=6";
+import {readPDFDate} from "./pdf-date.js?v=5";
+
+import {homeProfiles, recordHomeId} from "./model.js?v=23";
 
 const typeFor=r=>r.type==="vehicle"?"inspectionReport":r.type==="official"&&["traffic","casco"].includes(r.category)?r.category:r.type==="homeRenewal"?({dask:"dask",home:"home",mobile:"phone",internet:"internet"})[r.category]:null;
 const fmt=date=>date.split("-").reverse().join(".");
 const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export function setupVault({status,handle}){
   const $=id=>document.getElementById(id),section=$("vault"),entry=$("vault-entry"),select=$("vault-row"),file=$("vault-file"),save=$("vault-save"),datePanel=$("vault-date-entry"),date=$("vault-date"),apply=$("vault-apply"),note=$("vault-suggestion"),list=$("vault-list");
-  let conn,db,epoch=0,request=0,items=new Map(),selected,pdf,saving=false,applying=false,held=null;
+  let names=new Map(),conn,db,epoch=0,request=0,items=new Map(),selected,pdf,saving=false,applying=false,held=null;
   function controls(){
     select.disabled=saving||applying;
     file.disabled=!selected||saving||applying||!!held;
@@ -20,17 +22,17 @@ export function setupVault({status,handle}){
     epoch++;conn=null;items=new Map();selected=null;saving=false;applying=false;held=null;resetFile();
     section.hidden=true;select.replaceChildren();list.replaceChildren();
   }
-  function label(r){return DOCUMENT_TYPES[typeFor(r)]+(r.name?" · "+r.name:"");}
+  function label(r){return DOCUMENT_TYPES[typeFor(r)]+(r.name?" · "+r.name:"")+(r.type==="homeRenewal"&&names.has(recordHomeId(r))?" · "+names.get(recordHomeId(r)):"");}
   async function loadLocal(gen){
     try{
-      db=await import("./db.js?v=22");
+      db=await import("./db.js?v=23");
       const rows=await db.all(),next=new Map();
       for(const r of rows){if(typeFor(r))next.set(await documentKey(r.id),r);}
       if(gen!==epoch)return;
       const target=new URLSearchParams(location.hash.slice(1)).get("ekspertiz");
       const requested=target?await documentKey(target):"";
       if(gen!==epoch)return;
-      const retained=select.value||requested;items=next;
+      const retained=select.value||requested;items=next;names=new Map(homeProfiles(rows).map(h=>[h.id,h.name]));
       select.replaceChildren(new Option("Yerel kayıt seç…",""));
       for(const [key,r] of items)select.add(new Option(label(r),key));
       select.value=items.has(retained)?retained:"";selected=items.get(select.value);

@@ -1,4 +1,4 @@
-import {backupRecords,mergeBackup,sameRecord,types} from "./model.js?v=22";
+import {backupRecords,mergeBackup,sameRecord,types} from "./model.js?v=23";
 
 export const BACKUP_FORMAT="asistan-encrypted-v1";
 export const MAX_BACKUP_FILE=24*1024*1024;

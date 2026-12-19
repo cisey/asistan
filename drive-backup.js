@@ -1,5 +1,5 @@
-import {encryptBackup,decryptBackup,parseBackup} from "./secure-backup.js?v=1";
-import {askBackupPassword,cancelBackupDialog,confirmEncryptedRestore,encryptedDownloadLink} from "./backup-ui.js?v=1";
+import {encryptBackup,decryptBackup,parseBackup} from "./secure-backup.js?v=2";
+import {askBackupPassword,cancelBackupDialog,confirmEncryptedRestore,encryptedDownloadLink} from "./backup-ui.js?v=2";
 
 const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 export function setupDriveBackup({onRestored}){
@@ -22,7 +22,7 @@ export function setupDriveBackup({onRestored}){
     say("Yedeğin şifresi bu cihazda açılıyor…");
     const decoded=await decryptBackup(parseBackup(payload),password);
     if(gen!==epoch)return;
-    const db=await import("./db.js?v=22"),original=await db.all();
+    const db=await import("./db.js?v=23"),original=await db.all();
     if(gen!==epoch)return;
     const {plan,accepted}=confirmEncryptedRestore(decoded,original);
     if(!accepted||gen!==epoch){say("Geri yükleme iptal edildi. Kayıtlar değişmedi.");return;}
@@ -51,7 +51,7 @@ export function setupDriveBackup({onRestored}){
   const found=await current.backups();if(gen===epoch)items=found;
  }
  save.onclick=()=>operate(async(current,gen)=>{
-  const db=await import("./db.js?v=22"),rows=await db.all();if(gen!==epoch)return;
+  const db=await import("./db.js?v=23"),rows=await db.all();if(gen!==epoch)return;
   if(!rows.length)throw Error("Bu cihazda kayıt yok. Boş yedek oluşturulmadı.");
   const password=await askBackupPassword({newPassword:true});if(password===null||gen!==epoch)return;
   say("Kayıtlar cihazda şifreleniyor…");

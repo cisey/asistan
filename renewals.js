@@ -1,9 +1,9 @@
 import { OAUTH } from "./renewal-config.js?v=4";
-import { DRIVE_SCOPE, TYPES, PrivateDrive, addDays, localDate, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js?v=5";
+import { DRIVE_SCOPE, TYPES, PrivateDrive, addDays, localDate, calendarLink, checkPdf, dateValid, isCommitment, renewalTiming } from "./renewal-core.js?v=6";
 import {readPDFDate} from "./pdf-date.js?v=5";
 import {initDemo,samplePDF} from "./renewal-demo.js?v=5";
-import {setupDriveBackup} from "./drive-backup.js?v=1";
-import { setupVault } from "./renewal-vault.js?v=5";
+import {setupDriveBackup} from "./drive-backup.js?v=2";
+import { setupVault } from "./renewal-vault.js?v=6";
 const $=id=>document.getElementById(id);
 const status=message=>{$("renewal-status").textContent=message;};
 const el=(name,text)=>{const n=document.createElement(name);if(text)n.textContent=text;return n;};

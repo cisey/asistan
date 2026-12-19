@@ -1,0 +1,55 @@
+import {test,expect} from "@playwright/test";
+test("eski ve yeni kiralık ev kayıtları ayrılır, arşiv ve şifreli yedek korunur",async({page,browser})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto("/#settings");
+ const old={id:"eski-net",type:"homeRenewal",category:"internet",name:"Eski ev interneti",due:"2027-01-19"};
+ page.once("dialog",d=>d.accept());
+ await page.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles({name:"legacy.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,records:[old]}))});
+ await expect(page.locator("#notice")).toContainText("1 kayıt eklendi");
+ await page.getByRole("button",{name:"Ev",exact:true}).click();
+ const picker=page.getByRole("combobox",{name:"Seçili ev"});
+ const editor=page.locator("#editor");
+ const save=async()=>{await editor.getByRole("button",{name:"Kaydet",exact:true}).click();await expect(editor).not.toBeVisible();await expect(page.locator("#notice")).toHaveText("Kaydedildi.");};
+ await expect(picker).toHaveValue("asistan-eski-ev");
+ await expect(page.getByRole("heading",{name:old.name,exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"+ Ev ekle",exact:true}).click();
+ await editor.getByLabel("Ev adı").fill("Yeni kiralık ev");await save();
+ const id=await picker.inputValue();
+ expect(id).not.toBe("asistan-eski-ev");
+ await expect(page.getByRole("heading",{name:old.name,exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"+ Poliçe ve taahhüt",exact:true}).click();
+ await editor.getByRole("combobox",{name:"Tür",exact:true}).selectOption("dask");
+ await editor.getByLabel("Kısa ad").fill("Yeni ev DASK");await editor.getByLabel("Bitiş tarihi").fill("2027-01-23");await save();
+ await page.reload();await expect(picker).toHaveValue(id);
+ await expect(page.getByRole("heading",{name:"Yeni ev DASK",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
+ await expect(page.locator(".card").filter({hasText:"Yeni ev DASK · Yeni kiralık ev"})).toBeVisible();
+ await page.getByRole("button",{name:"Ev",exact:true}).click();await picker.selectOption("asistan-eski-ev");
+ await page.getByRole("button",{name:"Evi düzenle",exact:true}).click();
+ await editor.getByRole("checkbox",{name:/Arşivle/}).check();await save();
+ await expect(page.getByRole("heading",{name:old.name,exact:true})).toBeVisible();
+ await expect(page.getByRole("button",{name:"+ Poliçe ve taahhüt",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();
+ await expect(page.getByText(/Eski ev interneti/)).toHaveCount(0);
+ await expect(page.locator(".card").filter({hasText:"Yeni ev DASK · Yeni kiralık ev"})).toBeVisible();
+ const file=await page.evaluate(async()=>{
+  const db=await import("/db.js?v=23"),secure=await import("/secure-backup.js?v=2");
+  const blob=await secure.encryptBackup(await db.all(),"deneme 2027 güçlü parola");
+  return blob;
+ });
+ const ctx=await browser.newContext();
+ try{
+  const fresh=await ctx.newPage();await fresh.goto("/#settings");
+  await fresh.getByLabel("Yedekten geri yükle",{exact:true}).setInputFiles({name:"ornek.asistan.json",mimeType:"application/json",buffer:Buffer.from(file)});
+  await fresh.getByLabel("Yedek parolası",{exact:true}).fill("deneme 2027 güçlü parola");
+  fresh.once("dialog",async d=>{expect(d.message()).toContain("4 yeni");await d.accept();});
+  await fresh.getByRole("button",{name:"Şifreyi aç",exact:true}).click();
+  await expect(fresh.locator("#notice")).toContainText("4 kayıt");
+  await fresh.getByRole("button",{name:"Ev",exact:true}).click();
+  await expect(fresh.getByRole("heading",{name:"Yeni ev DASK",exact:true})).toBeVisible();
+  await fresh.getByRole("combobox",{name:"Seçili ev"}).selectOption("asistan-eski-ev");
+  await expect(fresh.getByRole("heading",{name:old.name,exact:true})).toBeVisible();
+  await expect(fresh.getByRole("option",{name:"Eski ev (arşiv)"})).toHaveCount(1);
+ }finally{await ctx.close();}
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

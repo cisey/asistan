@@ -1,4 +1,4 @@
-# Asistan 1.3
+# Asistan 1.4
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
@@ -23,6 +23,9 @@ Araç ve ev kayıtları, hatırlatmalar, gider raporları ve yedekleme.
 Tarih, tutar ve hatırlatmanın ana kaydı Araç/Ev’dedir; JSON yedeğiyle taşınır. Yenilemeler, aynı tarihi ikinci kez girmeden, mevcut bir Araç/Ev kaydına özel Drive PDF’si bağlar. Tarih önerisi tarayıcıda hazırlanır ve ancak ayrıca onaylanırsa yerel kayda yazılır.
 
 Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklayın. Belgeler kayıt başına 1 MiB, toplam veri 5 milyon JSON karakteri ile sınırlıdır.
+
+## Birden fazla ev
+**Ev → + Ev ekle** ile her adres için ayrı kayıt, sayaç, gider ve poliçe listesi tut. Eski kayıtlar **Eski ev** altında kalır. Evler silinmeden arşivlenebilir; arşivdeki evin hatırlatmaları ana sayfada görünmez. Evler ve kayıt ilişkileri yedeğe dâhil edilir.
 
 ## Şifreli yedek
 - **Yedek → Şifreli yedeği hazırla:** Bir parola belirle; dosyayı cihaz dışında sakla. Aynı ekrandaki **Yedekten geri yükle** şifreli dosyayı internet olmadan açabilir.

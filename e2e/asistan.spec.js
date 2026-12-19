@@ -139,7 +139,7 @@ test("compact mobile vehicle screen has distinct accents and no redundant select
 
 test("home modules are directly clickable and version is visible",async({page})=>{
  await page.goto("/");
- await expect(page.getByText("Sürüm 1.3",{exact:true})).toBeVisible();
+ await expect(page.getByText("Sürüm 1.4",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:/Araç Asistanı/}).click();
  await expect(page.getByRole("heading",{name:"Araç Asistanı",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Ana sayfa",exact:true}).click();

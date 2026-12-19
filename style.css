@@ -94,3 +94,5 @@ dialog .heading{margin:0}
 
 /* Keep both rows of vehicle metrics in view without shrinking text or controls. */
 @media(max-width:480px){body[data-view=car] main>.grid>.metric{padding-block:5px}body[data-view=car] main>.grid{row-gap:5px}}
+
+.home-switch{display:flex;flex-wrap:wrap;align-items:end;gap:7px;margin:8px 0}.home-switch>label{flex:1 1 155px;min-width:0;margin:0}.home-switch button{font-size:13px;min-height:42px}

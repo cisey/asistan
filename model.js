@@ -4,7 +4,20 @@ export function tireHistory(records,vehicle,category){
  const history=records.filter(r=>r.type==="tire"&&r.vehicle===vehicle&&r.category===category).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
  return {purchase:history.find(r=>r.tireAction==="purchase"),fitting:history.find(r=>r.tireAction==="fit"),history};
 }
+export const LEGACY_HOME_ID="asistan-eski-ev";
+export const homeRecordTypes=["bill","subscription","homeRenewal","payment","item","homeService","meter","shopping"];
+export const recordHomeId=r=>r.homeId??LEGACY_HOME_ID;
+export function homeProfiles(rows){
+ const homes=rows.filter(r=>r.type==="homeProfile");
+ if(!homes.some(r=>r.id===LEGACY_HOME_ID))homes.unshift({id:LEGACY_HOME_ID,type:"homeProfile",name:"Eski ev"});
+ return homes;
+}
+export const homeRecords=(rows,id)=>rows.filter(r=>homeRecordTypes.includes(r.type)&&recordHomeId(r)===id);
+export function validateHomeLink(r,rows){
+ if(homeRecordTypes.includes(r.type)&&r.homeId!==undefined&&r.homeId!==LEGACY_HOME_ID&&!rows.some(h=>h.id===r.homeId&&h.type==="homeProfile"))throw Error("Bu kaydın evi bulunamadı.");
+}
 export const types={
+homeProfile:{title:"Ev",fields:[["name","Ev adı","text",1],["archived","Arşivle (ana sayfada hatırlatma gösterme)","checkbox"]]},
 vehicle:{title:"Araç",fields:[["name","Araç adı","text",1],["odometer","Başlangıç kilometresi","number",1],["kmDate","Kilometre kayıt tarihi","date"],["purchaseDate","Satın alma tarihi","date"]]},
 mileage:{title:"Kilometre kayıtları",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["name","Not","text"]]},
 fuel:{title:"Yakıt",fields:[["vehicle","Araç","vehicle",1],["date","Tarih","date",1],["odometer","Kilometre","number",1],["liters","Litre","number",1],["amount","Toplam tutar (TL)","number",1],["full","Depo tamamen doldu","checkbox"],["order","Aynı gün ve km için dolum sırası (isteğe bağlı)","number"],["name","İstasyon","text"]]},
@@ -21,6 +34,7 @@ payment:{title:"Abonelik ödeme geçmişi",fields:[["name","Abonelik","text",1],
 shopping:{title:"Alışveriş listesi",fields:[["name","İhtiyaç","text",1],["detail","Miktar / not","text"],["paid","Alındı","checkbox"]]},
 homeService:{title:"Ev bakımı",fields:[["name","Bakım adı","text",1],["date","Son bakım tarihi","date"],["amount","Tutar (TL)","number"],["due","Sonraki bakım tarihi","date"]]}
 };
+for(const type of homeRecordTypes)types[type].fields.push(["homeId","Ev","homeLink"]);
 export const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export function validate(r,all=[]){
  if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!r.id.trim()||r.id.length>512||!Object.hasOwn(types,r.type))throw Error("Geçersiz kayıt.");
@@ -36,6 +50,8 @@ export function validate(r,all=[]){
  if(["odometer","dueKm"].includes(key)&&!Number.isInteger(v))throw Error(label+" tam sayı olmalı.");
  if(kind==="text"&&(typeof v!=="string"||v.length>500||!v.trim()))throw Error(label+" geçersiz.");
  }
+ if(r.id===LEGACY_HOME_ID&&r.type!=="homeProfile")throw Error("Ev kimliği geçersiz.");
+ if(r.homeId!==undefined&&(!homeRecordTypes.includes(r.type)||typeof r.homeId!=="string"||!r.homeId.trim()||r.homeId.length>512))throw Error("Ev kimliği geçersiz.");
  if(r.type==="service"&&r.dueKm!==undefined&&r.dueKm<r.odometer)throw Error("Sonraki bakım kilometresi mevcut kilometreden küçük olamaz.");
  if(r.date&&r.due&&r.due<r.date&&["service","official","homeService","item"].includes(r.type))throw Error("Sonraki tarih işlem tarihinden önce olamaz.");
  if(r.attachment!==undefined)validateAttachment(r.attachment,r.type);
@@ -45,7 +61,7 @@ export function validate(r,all=[]){
 export function backupRecords(raw){
  if(!raw||raw.version!==1||!Array.isArray(raw.records)||raw.records.length>50000)throw Error("Yedek biçimi desteklenmiyor.");
  checkStorageSize(raw.records);
- const ids=new Set();for(const r of raw.records){validate(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
+ const ids=new Set();for(const r of raw.records){validate(r,raw.records);validateHomeLink(r,raw.records);if(ids.has(r.id))throw Error("Tekrarlı kayıt kimliği.");ids.add(r.id);}
  return raw.records.map(r=>Object.fromEntries([["id",r.id],["type",r.type],...types[r.type].fields.filter(([k])=>Object.hasOwn(r,k)&&r[k]!==null&&r[k]!=="").map(([k])=>[k,r[k]]),...(r.attachment?[["attachment",{name:r.attachment.name,mime:r.attachment.mime,data:r.attachment.data}]]:[]),...(r.undo?[["undo",subscriptionSnapshot(r.undo)]]:[])]));
 }
 export function mileageConflicts(records){
@@ -90,7 +106,7 @@ export function paySubscription(s,date){
  if(s.type!=="subscription"||!validDate(date))throw Error("Geçersiz ödeme.");
  validate(s);
  const anchor=s.anchor??Number(s.due.slice(8));
- const payment={id:"payment:"+s.id+":"+s.due,type:"payment",name:s.name,date,amount:s.amount,period:s.due,undo:subscriptionSnapshot(s)};
+ const payment={id:"payment:"+s.id+":"+s.due,type:"payment",name:s.name,date,amount:s.amount,period:s.due,...(s.homeId===undefined?{}:{homeId:s.homeId}),undo:subscriptionSnapshot(s)};
  return {payment,next:{...s,anchor,due:nextDue(s.due,s.cycle,anchor)}};
 }
 export function latestKm(records,id){return records.reduce((max,r)=>r.id===id||r.vehicle===id?Math.max(max,r.odometer||0):max,0);}
@@ -107,9 +123,11 @@ export function reminderCalendarUrl(r,includeName=false){
 }
 export function reminders(records,date=today()){
  const groups=new Map(),others=[];
+ const archives=new Set(records.filter(r=>r.type==="homeProfile"&&r.archived).map(r=>r.id));
  for(const r of records){
+  if(homeRecordTypes.includes(r.type)&&archives.has(recordHomeId(r)))continue;
   if(["service","homeService","official"].includes(r.type)){
-   const key=JSON.stringify([r.type,r.vehicle||"",r.category||r.name?.trim().toLocaleLowerCase("tr-TR")||""]);
+   const key=JSON.stringify([r.type,r.type==="homeService"?recordHomeId(r):r.vehicle||"",r.category||r.name?.trim().toLocaleLowerCase("tr-TR")||""]);
    const old=groups.get(key);
    if(!old||(r.date||"")>(old.date||"")||(r.date===old.date&&(r.odometer||0)>(old.odometer||0)))groups.set(key,r);
   }else others.push(r);
@@ -210,7 +228,7 @@ export function validatePaymentUndo(p){
  const s=p.undo;
  if(p.type!=="payment"||!s||typeof s!=="object"||s.type!=="subscription"||!sameRecord(s,subscriptionSnapshot(s)))throw Error("Ödeme geri alma bilgisi geçersiz.");
  validate(s);
- if(p.id!=="payment:"+s.id+":"+s.due||p.name!==s.name||p.period!==s.due||p.amount!==s.amount)throw Error("Ödeme geri alma bilgisi kayıtla uyuşmuyor.");
+ if(p.id!=="payment:"+s.id+":"+s.due||p.name!==s.name||p.period!==s.due||p.amount!==s.amount||p.homeId!==s.homeId)throw Error("Ödeme geri alma bilgisi kayıtla uyuşmuyor.");
 }
 export function undoPaymentPlan(p,records){
  if(!p?.undo)throw Error("Bu eski ödeme için geri alma bilgisi yok.");
