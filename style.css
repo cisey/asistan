@@ -91,3 +91,6 @@ dialog .heading{margin:0}
 .car-shortcuts{display:flex;gap:6px;flex-wrap:wrap}.car-shortcuts button{flex:1 1 130px;width:auto;min-height:44px}.calendar-draft{margin-top:6px}.calendar-draft summary{display:flex;align-items:center;cursor:pointer;min-height:44px;color:var(--accent);font-weight:650}.calendar-draft summary::before{content:"›";margin-right:6px}.calendar-draft[open] summary::before{transform:rotate(90deg)}.calendar-name{display:flex;align-items:center;gap:8px;min-height:44px}.calendar-name input{width:auto}.calendar-draft .atlas-link{display:inline-flex;align-items:center;min-height:44px}
 
 .top-controls{position:sticky;top:0;z-index:2;background:var(--bg)}.top-controls nav{position:static}.top-controls #notice{margin:0 auto;padding:6px 16px;border-bottom:1px solid var(--line);background:var(--active);font-weight:600;overflow-wrap:anywhere}.filter-disclosure{padding:0 10px}.filter-disclosure>summary{min-height:44px;line-height:34px}.filter-disclosure>.filter{margin:3px 0 10px}
+
+/* Keep both rows of vehicle metrics in view without shrinking text or controls. */
+@media(max-width:480px){body[data-view=car] main>.grid>.metric{padding-block:5px}body[data-view=car] main>.grid{row-gap:5px}}
