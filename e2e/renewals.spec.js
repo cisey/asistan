@@ -178,7 +178,7 @@ test("Gerçek PDF kasası yerel kaydı çoğaltmaz ve yalnız onaylanan tarihi d
     await page.getByRole("button",{name:"Google Drive’a bağlan"}).click();
     await expect(page.getByRole("heading",{name:"Özel PDF belgeleri"})).toBeVisible();
     await expect(page.getByRole("form",{name:"Yeni kayıt"})).toHaveCount(0);
-    await page.getByRole("combobox",{name:"Mevcut yerel kayıt"}).selectOption({label:"Cep telefonu taahhüdü · Örnek hat"});
+    await page.getByRole("combobox",{name:"Mevcut yerel kayıt"}).selectOption({label:"Cep telefonu taahhüdü · Örnek hat · Eski ev"});
     await page.getByLabel(/PDF belgesi/).setInputFiles({name:"synthetic.pdf",mimeType:"application/pdf",buffer:pdf()});
     await expect(page.getByLabel("Yerel kayda uygulanacak tarih")).toHaveValue("2027-03-18");
     expect(db.first).toHaveLength(0);
