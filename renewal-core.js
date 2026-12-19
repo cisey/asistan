@@ -1,4 +1,4 @@
-import {MAX_DRIVE_BACKUP,checkEnvelope,parseBackup} from "./secure-backup.js?v=2";
+import {MAX_DRIVE_BACKUP,checkEnvelope,parseBackup} from "./secure-backup.js?v=3";
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const MAX_PDF = 12 * 1024 * 1024;
 export const TYPES = Object.freeze({traffic:"Trafik sigortası",casco:"Kasko",dask:"DASK",home:"Konut sigortası",phone:"Cep telefonu taahhüdü",internet:"Ev interneti taahhüdü"});

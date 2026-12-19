@@ -1,4 +1,4 @@
-# Asistan 1.4
+# Asistan 1.5
 
 Kişisel yaşam yönetimi için sunucusuz, Türkçe, mobil öncelikli uygulama. İlk modüller Araç ve Ev Asistanı.
 
@@ -26,6 +26,8 @@ Uygulamada tutulan kişisel bilgiler sunucuya yüklenmez; yedekleri özel saklay
 
 ## Birden fazla ev
 **Ev → + Ev ekle** ile her adres için ayrı kayıt, sayaç, gider ve poliçe listesi tut. Eski kayıtlar **Eski ev** altında kalır. Evler silinmeden arşivlenebilir; arşivdeki evin hatırlatmaları ana sayfada görünmez. Evler ve kayıt ilişkileri yedeğe dâhil edilir.
+
+**Genel** bir ev değildir: telefon taahhüdü, kişisel abonelik ve alışveriş burada saklanabilir. Eski kayıtlar otomatik taşınmaz; uygun kayıtlarda **Düzenle → Kayıt yeri** seçeneğini kullan. Kira sözleşmesinin bitiş tarihi, ilgili eve **Poliçe ve taahhüt → Kira sözleşmesi** ile eklenir.
 
 ## Şifreli yedek
 - **Yedek → Şifreli yedeği hazırla:** Bir parola belirle; dosyayı cihaz dışında sakla. Aynı ekrandaki **Yedekten geri yükle** şifreli dosyayı internet olmadan açabilir.

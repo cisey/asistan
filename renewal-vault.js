@@ -1,7 +1,7 @@
-import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=6";
-import {readPDFDate} from "./pdf-date.js?v=5";
+import {DOCUMENT_TYPES,checkPdf,dateValid,documentKey} from "./renewal-core.js?v=7";
+import {readPDFDate} from "./pdf-date.js?v=6";
 
-import {homeProfiles, recordHomeId} from "./model.js?v=23";
+import {homeScopes, recordHomeId} from "./model.js?v=24";
 
 const typeFor=r=>r.type==="vehicle"?"inspectionReport":r.type==="official"&&["traffic","casco"].includes(r.category)?r.category:r.type==="homeRenewal"?({dask:"dask",home:"home",mobile:"phone",internet:"internet"})[r.category]:null;
 const fmt=date=>date.split("-").reverse().join(".");
@@ -25,14 +25,14 @@ export function setupVault({status,handle}){
   function label(r){return DOCUMENT_TYPES[typeFor(r)]+(r.name?" · "+r.name:"")+(r.type==="homeRenewal"&&names.has(recordHomeId(r))?" · "+names.get(recordHomeId(r)):"");}
   async function loadLocal(gen){
     try{
-      db=await import("./db.js?v=23");
+      db=await import("./db.js?v=24");
       const rows=await db.all(),next=new Map();
       for(const r of rows){if(typeFor(r))next.set(await documentKey(r.id),r);}
       if(gen!==epoch)return;
       const target=new URLSearchParams(location.hash.slice(1)).get("ekspertiz");
       const requested=target?await documentKey(target):"";
       if(gen!==epoch)return;
-      const retained=select.value||requested;items=next;names=new Map(homeProfiles(rows).map(h=>[h.id,h.name]));
+      const retained=select.value||requested;items=next;names=new Map(homeScopes(rows).map(h=>[h.id,h.name]));
       select.replaceChildren(new Option("Yerel kayıt seç…",""));
       for(const [key,r] of items)select.add(new Option(label(r),key));
       select.value=items.has(retained)?retained:"";selected=items.get(select.value);

@@ -1,10 +1,13 @@
-export const choices={homeRenewal:[["dask","DASK"],["home","Konut sigortası"],["mobile","Cep telefonu taahhüdü"],["internet","Ev interneti taahhüdü"],["other","Diğer"]],tireAction:[["purchase","Satın alma"],["fit","Takma"]],official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
+export const choices={homeRenewal:[["dask","DASK"],["home","Konut sigortası"],["mobile","Cep telefonu taahhüdü"],["internet","Ev interneti taahhüdü"],["lease","Kira sözleşmesi"],["other","Diğer"]],tireAction:[["purchase","Satın alma"],["fit","Takma"]],official:[["inspection","Muayene"],["traffic","Trafik sigortası"],["casco","Kasko"],["mtv","MTV"],["other","Diğer"]],tire:[["summer","Yazlık"],["winter","Kışlık"],["allseason","Dört mevsim"]],meter:[["electric","Elektrik (kWh)"],["water","Su (m³)"],["gas","Doğalgaz (m³)"]],cycle:[["monthly","Aylık"],["yearly","Yıllık"]]};
 export const tireActionLabel=action=>choices.tireAction.find(([id])=>id===action)?.[1];
 export function tireHistory(records,vehicle,category){
  const history=records.filter(r=>r.type==="tire"&&r.vehicle===vehicle&&r.category===category).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
  return {purchase:history.find(r=>r.tireAction==="purchase"),fitting:history.find(r=>r.tireAction==="fit"),history};
 }
 export const LEGACY_HOME_ID="asistan-eski-ev";
+export const GENERAL_HOME_ID="asistan-genel";
+export const generalHomeRecordTypes=["subscription","homeRenewal","payment","shopping"];
+export const canPlaceInGeneral=r=>["subscription","shopping","payment"].includes(r.type)||(r.type==="homeRenewal"&&r.category==="mobile");
 export const homeRecordTypes=["bill","subscription","homeRenewal","payment","item","homeService","meter","shopping"];
 export const recordHomeId=r=>r.homeId??LEGACY_HOME_ID;
 export function homeProfiles(rows){
@@ -12,9 +15,10 @@ export function homeProfiles(rows){
  if(!homes.some(r=>r.id===LEGACY_HOME_ID))homes.unshift({id:LEGACY_HOME_ID,type:"homeProfile",name:"Eski ev"});
  return homes;
 }
+export const homeScopes=rows=>[...homeProfiles(rows),{id:GENERAL_HOME_ID,name:"Genel"}];
 export const homeRecords=(rows,id)=>rows.filter(r=>homeRecordTypes.includes(r.type)&&recordHomeId(r)===id);
 export function validateHomeLink(r,rows){
- if(homeRecordTypes.includes(r.type)&&r.homeId!==undefined&&r.homeId!==LEGACY_HOME_ID&&!rows.some(h=>h.id===r.homeId&&h.type==="homeProfile"))throw Error("Bu kaydın evi bulunamadı.");
+ if(homeRecordTypes.includes(r.type)&&r.homeId!==undefined&&r.homeId!==LEGACY_HOME_ID&&r.homeId!==GENERAL_HOME_ID&&!rows.some(h=>h.id===r.homeId&&h.type==="homeProfile"))throw Error("Bu kaydın evi bulunamadı.");
 }
 export const types={
 homeProfile:{title:"Ev",fields:[["name","Ev adı","text",1],["archived","Arşivle (ana sayfada hatırlatma gösterme)","checkbox"]]},
@@ -50,6 +54,8 @@ export function validate(r,all=[]){
  if(["odometer","dueKm"].includes(key)&&!Number.isInteger(v))throw Error(label+" tam sayı olmalı.");
  if(kind==="text"&&(typeof v!=="string"||v.length>500||!v.trim()))throw Error(label+" geçersiz.");
  }
+ if(r.id===GENERAL_HOME_ID)throw Error("Genel için ayrı ev kaydı oluşturulamaz.");
+ if(r.homeId===GENERAL_HOME_ID&&!canPlaceInGeneral(r))throw Error("Bu kayıt belirli bir eve ait olmalı.");
  if(r.id===LEGACY_HOME_ID&&r.type!=="homeProfile")throw Error("Ev kimliği geçersiz.");
  if(r.homeId!==undefined&&(!homeRecordTypes.includes(r.type)||typeof r.homeId!=="string"||!r.homeId.trim()||r.homeId.length>512))throw Error("Ev kimliği geçersiz.");
  if(r.type==="service"&&r.dueKm!==undefined&&r.dueKm<r.odometer)throw Error("Sonraki bakım kilometresi mevcut kilometreden küçük olamaz.");
@@ -229,6 +235,11 @@ export function validatePaymentUndo(p){
  if(p.type!=="payment"||!s||typeof s!=="object"||s.type!=="subscription"||!sameRecord(s,subscriptionSnapshot(s)))throw Error("Ödeme geri alma bilgisi geçersiz.");
  validate(s);
  if(p.id!=="payment:"+s.id+":"+s.due||p.name!==s.name||p.period!==s.due||p.amount!==s.amount||p.homeId!==s.homeId)throw Error("Ödeme geri alma bilgisi kayıtla uyuşmuyor.");
+}
+export function subscriptionScopeUpdates(previous,next,records){
+ if(previous?.type!=="subscription"||next.type!=="subscription"||recordHomeId(previous)===recordHomeId(next))return [];
+ const scope=r=>{const updated={...r};if(next.homeId===undefined)delete updated.homeId;else updated.homeId=next.homeId;return updated;};
+ return records.filter(p=>p.type==="payment"&&p.undo?.id===previous.id).map(p=>({...scope(p),undo:scope(p.undo)}));
 }
 export function undoPaymentPlan(p,records){
  if(!p?.undo)throw Error("Bu eski ödeme için geri alma bilgisi yok.");

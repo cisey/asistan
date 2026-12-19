@@ -33,7 +33,7 @@ test("eski ve yeni kiralık ev kayıtları ayrılır, arşiv ve şifreli yedek k
  await expect(page.getByText(/Eski ev interneti/)).toHaveCount(0);
  await expect(page.locator(".card").filter({hasText:"Yeni ev DASK · Yeni kiralık ev"})).toBeVisible();
  const file=await page.evaluate(async()=>{
-  const db=await import("/db.js?v=23"),secure=await import("/secure-backup.js?v=2");
+  const db=await import("/db.js?v=24"),secure=await import("/secure-backup.js?v=3");
   const blob=await secure.encryptBackup(await db.all(),"deneme 2027 güçlü parola");
   return blob;
  });

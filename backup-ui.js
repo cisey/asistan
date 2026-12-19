@@ -1,4 +1,4 @@
-import {mergePreview} from "./secure-backup.js?v=2";
+import {mergePreview} from "./secure-backup.js?v=3";
 
 const el=(tag,text="")=>Object.assign(document.createElement(tag),{textContent:text});
 const button=(text,type="button")=>Object.assign(el("button",text),{type});
